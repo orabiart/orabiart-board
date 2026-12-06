@@ -571,9 +571,12 @@ function weekStrip(){
   var cells="";
   for(var i=0;i<7;i++){var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
     cells+='<div class="wkd '+(sameDay(d,b)?"on":"")+'"><b>'+names[d.getDay()]+'</b><em>'+d.getDate()+'</em></div>';}
-  var evs=(S.events||[]).filter(function(e){return e.date&&sameDay(new Date(e.date),b)});
-  var list=evs.length?evs.map(function(e){return '<div class="tlrow"><span class="tm">'+esc(e.time||"")+'</span><span class="tx">'+esc(e.title||"")+'</span></div>'}).join(""):'<div class="note" style="margin-top:10px">مفيش مواعيد مسجّلة النهاردة.</div>';
-  return '<div class="card" style="margin-bottom:14px"><h3 style="font-size:15px">الأسبوع</h3><div class="wk">'+cells+'</div><h3 style="font-size:14px;margin-top:16px">مواعيد النهاردة</h3><div class="tl">'+list+'</div></div>';
+  var todayT=tasks().filter(function(t){var ud=updDate(t.updated);return t.status!=="done"&&((ud&&sameDay(ud,b))||t.status==="doing")}).slice(0,5);
+  var list=todayT.length?todayT.map(function(t){
+    var p=proj(t.projectId)||{};
+    return '<div class="tlrow"><span class="tm">'+esc(ST[t.status]||"")+'</span><span class="tx"><b>'+esc(p.name||"")+'</b> — '+esc(String(t.title||"").slice(0,60))+'</span></div>';
+  }).join(""):'<div class="note" style="margin-top:10px">مفيش مهام مفتوحة مسجّلة النهاردة.</div>';
+  return '<div class="card" style="margin-bottom:14px"><h3 style="font-size:15px">الأسبوع</h3><div class="wk">'+cells+'</div><h3 style="font-size:14px;margin-top:16px">مهام النهاردة</h3><div class="tl">'+list+'</div></div>';
 }
 function statRow(){
   var P=Object.keys(S.projects),T=tasks();
@@ -601,8 +604,8 @@ function plan(){
     +STAGES.map(function(s,i){return '<button class="rn '+(cur===String(i)?"on":"")+'" data-stage="'+i+'"><i>'+s[1]+'</i><em>'+s[0]+'</em><b>'+cnt[i]+'</b></button>'}).join("");
   var head='<div class="card" style="margin-bottom:14px"><div class="row" style="flex-wrap:wrap"><h2 style="margin:0;font-size:19px">خطة العمل</h2><span class="sp"></span><button class="pill" onclick="notifM()" style="font-size:12px;padding:5px 12px">الإشعارات</button>'
     +'<button class="btn sm" onclick="newTaskM()" style="font-size:12px;padding:5px 12px">+ مهمة جديدة</button>'
-    +'<span class="tag">'+P.length+' مشروع</span><span class="tag">'+wsum+' مستني ردك</span></div>'
-    +'<p class="note" style="margin:6px 0 10px">كل مشروع كارت: هو فين في الخطة، كام خلص من كام، والخطوة الجاية ومين مسؤول عنها.</p>'
+    +'</div>'
+    +'<p class="note" style="margin:6px 0 10px">اختار المرحلة، وكل كارت بيوريك التقدّم والخطوة الجاية.</p>'
     +'<input id="sq" placeholder="دور على مشروع أو مهمة" value="'+esc(f.q||'')+'" oninput="f.q=this.value;render()" style="width:100%;margin:0 0 12px;background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:9px 14px;font:inherit;font-size:13px">'
     +'<div class="rail">'+rail+'</div>'
     +'<div class="stamp"><span class="dot"></span>آخر تحديث: '+esc(D.generated_label)+'</div></div>';
