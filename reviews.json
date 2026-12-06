@@ -566,11 +566,11 @@ function goals(){
   return '<div class="card" style="margin-top:14px"><h3 style="font-size:15px">أهدافي</h3><div class="note" style="font-size:11.5px">النسبة محسوبة من مهام الهدف في البورد</div>'+rows+'</div>';
 }
 function weekStrip(){
-  var b=boardBase(), names=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  var b=boardBase(), names=["أحد","اثن","ثلا","أرب","خمي","جمع","سبت"];
   var start=new Date(b.getFullYear(),b.getMonth(),b.getDate()-((b.getDay()+1)%7));
   var cells="";
   for(var i=0;i<7;i++){var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
-    cells+='<div class="wkd '+(sameDay(d,b)?"on":"")+'"><b>'+(i===0?"س":names[d.getDay()].slice(0,3))+'</b><em>'+d.getDate()+'</em></div>';}
+    cells+='<div class="wkd '+(sameDay(d,b)?"on":"")+'"><b>'+names[d.getDay()]+'</b><em>'+d.getDate()+'</em></div>';}
   var evs=(S.events||[]).filter(function(e){return e.date&&sameDay(new Date(e.date),b)});
   var list=evs.length?evs.map(function(e){return '<div class="tlrow"><span class="tm">'+esc(e.time||"")+'</span><span class="tx">'+esc(e.title||"")+'</span></div>'}).join(""):'<div class="note" style="margin-top:10px">مفيش مواعيد مسجّلة النهاردة.</div>';
   return '<div class="card" style="margin-bottom:14px"><h3 style="font-size:15px">الأسبوع</h3><div class="wk">'+cells+'</div><h3 style="font-size:14px;margin-top:16px">مواعيد النهاردة</h3><div class="tl">'+list+'</div></div>';
