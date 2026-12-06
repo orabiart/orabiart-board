@@ -34,6 +34,37 @@ button,input,select,textarea{font:inherit;color:inherit}
 .btn.ghost{background:var(--chip);color:var(--ink)}.btn.sm{padding:4px 12px;font-size:12px}
 main{padding:6px 22px 40px;max-width:1500px;margin:auto}
 .grid{display:grid;gap:16px}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bars{display:flex;align-items:flex-end;gap:5px;height:92px;margin-top:12px}
+.bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%}
+.bar i{display:block;width:100%;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#D6E97F,#A9CE4F);min-height:5px}
+.bar b{font-size:11px;color:var(--mut);font-weight:600}
+.bar em{font-size:9.5px;color:var(--mut);font-style:normal;white-space:nowrap}
+.bignum{font-size:44px;font-weight:700;line-height:1;color:#C2410C;margin-top:6px}
+.tl{display:flex;flex-direction:column;gap:9px;margin-top:4px}
+.tlrow{display:flex;gap:8px;align-items:flex-start}
+.tlrow .tm{font-size:11px;color:var(--mut);white-space:nowrap;min-width:50px;padding-top:1px}
+.tlrow .tx{font-size:12.5px;line-height:1.5}
+.sdot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:none}
+.pb{font-size:10.5px;font-weight:700;border-radius:99px;padding:1px 7px;white-space:nowrap}
+.pb.h{background:#FDE3DB;color:#B23A1D}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border-radius:18px;padding:10px 8px;text-align:center}
+.stat b{display:block;font-size:20px;line-height:1.1}
+.stat span{font-size:10.5px;color:var(--mut)}
+.sb{font-size:10.5px;font-weight:700;border-radius:99px;padding:2px 8px;white-space:nowrap}
+.sb.d{background:#DFF0C9;color:#3F6B22}.sb.w{background:#FDF0D2;color:#8A6416}.sb.r{background:#DCEAF7;color:#2A5C86}.pb.m{background:#FDF0D2;color:#8A6416}.pb.l{background:#EDEBDD;color:#6E7358}
+.logt{width:100%;border-collapse:collapse;font-size:12.5px}
+.logt th{text-align:right;font-weight:600;color:var(--mut);font-size:11px;padding:0 0 8px}
+.logt td{padding:9px 0;border-top:1px solid var(--line);vertical-align:top}
+.logt tr:first-child td{border-top:0}
+.ttag{font-size:10.5px;border-radius:99px;padding:2px 8px;background:var(--chip);color:var(--mut);white-space:nowrap}
+.wk{display:flex;gap:6px;margin-top:4px}
+.wkd{flex:1;text-align:center;border-radius:14px;padding:7px 0;background:var(--chip);color:var(--mut)}
+.wkd.on{background:#22261A;color:#F6F1E2}
+.wkd b{display:block;font-size:13px}.wkd em{font-size:10px;font-style:normal;opacity:.75}
+.goal{margin-top:10px}.goal .gr{display:flex;align-items:center;gap:8px;font-size:12.5px}
+.goal .prog{margin-top:5px}
 .g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:1.2fr 1fr 1fr}.g2{grid-template-columns:1.5fr 1fr}
 @media(max-width:1000px){.g4{grid-template-columns:1fr 1fr}.g3,.g2{grid-template-columns:1fr}}
 .card{background:var(--card);border-radius:26px;padding:20px}
@@ -159,6 +190,7 @@ label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
 .hero .ring .tr{stroke:rgba(255,255,255,.2)}.hero .ring .fg{stroke:#D6E97F}
 @keyframes floaty{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-4px) rotate(1.5deg)}}
 @media(prefers-reduced-motion:reduce){.chick{animation:none}}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat b{font-size:24px}.bars{height:66px;gap:4px}.bar i{border-radius:6px}.bar b{font-size:10px}.bar em{font-size:9px}.bignum{font-size:38px}.mini{gap:10px}.logt{font-size:12px}.logt td{padding:8px 0}}
 @media(min-width:980px){.hero{padding:24px}.hero .hq{font-size:23px;max-width:56%}.hero .hchick{width:150px;height:150px;bottom:70px;left:26px}.hero .hring{width:92px;height:92px;left:26px;top:22px}.hero .hstat b{font-size:40px}}
 </style>
 </head>
@@ -197,7 +229,7 @@ async function load(force){
     const r=await fetch("data.json?v="+Date.now(),{cache:"no-store"});
     if(!r.ok)throw new Error("HTTP "+r.status);
     const d=await r.json();
-    S.agents=d.agents||{};S.projects=d.projects||{};S.tasks=d.tasks||{};S.team=d.team||[];
+    S.agents=d.agents||{};S.projects=d.projects||{};S.tasks=d.tasks||{};S.team=d.team||[];S.today=d.today||[];S.events=d.events||[];
     await mergeEdits();
     D={today:d.today||[],decisions:d.decisions||[],generated_label:d.generated_label||"—"};
     loaded=true;lastLoad=Date.now();render();
@@ -230,8 +262,9 @@ $("#reload").onclick=()=>{$("#main").innerHTML='<div class="card empty">بنجي
 setInterval(()=>load(),30*60*1000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now()-lastLoad>10*60*1000)load()});
 
-function render(){nav();const m=$("#main");
+function render(){var _ae=document.activeElement,_ai=_ae&&_ae.id,_ap=_ae&&_ae.selectionStart;nav();const m=$("#main");
   m.innerHTML=view==="team"?team():view==="plan"?plan():view==="dash"?dash():view==="decisions"?decisions():view==="projects"?projects():view==="board"?board():agents();
+  if(_ai){var _el=document.getElementById(_ai);if(_el){_el.focus();try{_el.setSelectionRange(_ap,_ap)}catch(e){}}}
   if(open)renderTask();}
 
 
@@ -256,6 +289,12 @@ function planOf(pid){
   else {nx="خلص — حدد الخطوة اللي بعدها";own="محمد";}
   return {ts:ts,done:done,total:total,wait:wait,doing:doing,st:st,nx:nx,own:own,tool:(w||d||u||{}).tool||''};
 }
+function projPrio(id){
+  var T=tasks().filter(function(t){return t.projectId===id&&t.status!=="done"});
+  if(T.some(function(t){return t.priority==="high"}))return prioBadge({priority:"high"});
+  if(T.some(function(t){return t.priority==="mid"||t.priority==="medium"}))return prioBadge({priority:"mid"});
+  return prioBadge({priority:"low"});
+}
 function planCard(x,ix){
   var pct=x.total?Math.round(x.done/x.total*100):0;
   var w=x.wait.length,k="k"+((ix||0)%4);
@@ -263,10 +302,11 @@ function planCard(x,ix){
    +'<div class="row" style="align-items:flex-start"><div class="sp"><div class="pt">'+esc(x.p.name)+'</div>'
    +'<div class="psub">'+esc(x.p.state||"")+'</div></div>'
    +(w?'<span class="pwait">'+w+' مستني ردك</span>':'<span class="ptag">'+STAGES[x.st][0]+'</span>')+'</div>'
+   +'<div class="row" style="gap:6px;margin-top:9px">'+projPrio(x.id)+'<span class="sp"></span><b style="font-size:14px">'+pct+'%</b></div>'
+   +'<div class="prog" style="margin-top:6px"><u style="width:'+pct+'%"></u></div>'
+   +'<div class="note" style="font-size:11.5px;margin-top:5px">'+x.done+' من '+x.total+' مهمة</div>'
    +'<div class="pnx"><b>'+esc(x.own)+'</b> — '+esc(x.nx)+'</div>'
-   +'<div class="pbot">'+ringSVG(pct,46)+'<span class="pnum">'+pct+'%</span>'
-   +'<span style="font-size:12px;opacity:.8">'+x.done+'/'+x.total+' مهمة</span>'
-   +'<span class="sp"></span>'+(x.tool?'<span class="ptag">'+esc(x.tool)+'</span>':'')+'</div></div>';
+   +'<div class="pbot" style="margin-top:10px"><button class="btn sm" style="font-size:12px;padding:6px 12px" onclick="event.stopPropagation();newTaskM()">+ مهمة جديدة</button><span class="sp"></span>'+(x.tool?'<span class="ptag">'+esc(x.tool)+'</span>':'')+'</div></div>';
 }
 function b64ToU8(b){var p="=".repeat((4-b.length%4)%4),s=(b+p).replace(/-/g,"+").replace(/_/g,"/");var r=atob(s),u=new Uint8Array(r.length);for(var i=0;i<r.length;i++)u[i]=r.charCodeAt(i);return u}
 function pushEp(){try{return localStorage.getItem("pushEp")||""}catch(e){return ""}}
@@ -292,14 +332,14 @@ async function enablePush(){
     var perm=await Notification.requestPermission();
     if(perm!=="granted"){if(msg)msg.textContent="لازم تسمح بالإشعارات";return}
     var reg=await navigator.serviceWorker.ready;
-    var k=await (await fetch("/api/push/key",{cache:"no-store"})).json();
+    var kr=await fetch("/api/push/key",{cache:"no-store"}); if(!kr.ok)throw new Error("noserver"); var k=await kr.json();
     var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(k.key)});
     var j=sub.toJSON();
     var r=await fetch("/api/push/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({subscription:{endpoint:j.endpoint,keys:j.keys},mode:pushMode()})});
     if(!r.ok)throw new Error("save failed");
     localStorage.setItem("pushEp",j.endpoint);
     if(msg)msg.textContent="شغالة ✓"; setTimeout(function(){closeM();notifM()},700);
-  }catch(e){ if(msg)msg.textContent="مش عارف أفعلها: "+e.message; }
+  }catch(e){ if(msg)msg.textContent=(e.message==="noserver"?"الإشعارات بتتفعّل من نسخة Cloudflare (orabiart-work.pages.dev)":"مش عارف أفعلها: "+e.message); }
 }
 async function disablePush(){
   var ep=pushEp(),msg=document.getElementById("nMsg");
@@ -436,6 +476,115 @@ function shareProj(id){
 }
 
 function renderSearch(){var v=(f.q||"");render();var el=document.getElementById("q");if(el){el.focus();try{el.setSelectionRange(v.length,v.length)}catch(e){}}}
+function arD(x){return String(x||"").replace(/[\u0660-\u0669]/g,function(d){return "0123456789".charAt("\u0660\u0661\u0662\u0663\u0664\u0665\u0666\u0667\u0668\u0669".indexOf(d))})}
+var ARMO={"يناير":0,"فبراير":1,"مارس":2,"أبريل":3,"مايو":4,"يونيو":5,"يوليو":6,"أغسطس":7,"سبتمبر":8,"أكتوبر":9,"نوفمبر":10,"ديسمبر":11};
+function boardBase(){var d=new Date(D.generated_at||Date.now());return isNaN(d)?new Date():d}
+function updDate(str){
+  var s2=arD(str), b=boardBase();
+  if(!s2)return null;
+  if(s2.indexOf("اليوم")>=0)return new Date(b.getFullYear(),b.getMonth(),b.getDate());
+  var m=s2.match(/(\d{1,2})\s*(يناير|فبراير|مارس|أبريل|مايو|يونيو|يوليو|أغسطس|سبتمبر|أكتوبر|نوفمبر|ديسمبر)/);
+  if(m)return new Date(b.getFullYear(),ARMO[m[2]],parseInt(m[1],10));
+  return null;
+}
+function sameDay(a,b){return a&&b&&a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate()}
+function weeklyBars(){
+  var T=tasks(), b=boardBase(), days=[];
+  for(var i=6;i>=0;i--){var d=new Date(b.getFullYear(),b.getMonth(),b.getDate()-i);days.push({d:d,n:0})}
+  T.forEach(function(t){ if(t.status!=="done")return; var ud=updDate(t.updated); if(!ud)return; days.forEach(function(x){if(sameDay(x.d,ud))x.n++}) });
+  var max=Math.max.apply(null,days.map(function(x){return x.n}).concat([1]));
+  var names=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  var bars=days.map(function(x){var h=Math.round(x.n/max*78);return '<div class="bar"><b>'+(x.n||"")+'</b><i style="height:'+Math.max(5,h)+'px"></i><em>'+names[x.d.getDay()].slice(0,4)+'</em></div>'}).join("");
+  var tot=days.reduce(function(a,x){return a+x.n},0);
+  var moved={};tasks().forEach(function(t){var ud=updDate(t.updated);if(ud&&ud>=days[0].d)moved[t.projectId]=1});
+  var mv=Object.keys(moved).length;
+  return '<div class="card"><h3 style="font-size:15px">مهام خلصت كل يوم</h3><div class="note" style="font-size:11.5px;margin-bottom:6px">آخر ٧ أيام</div><div style="font-size:20px;font-weight:700;color:#C2410C">'+tot+' مهمة</div><div class="note" style="font-size:11.5px">خلصت الأسبوع ده · '+mv+' مشروع اتحرك</div><div class="bars">'+bars+'</div></div>';
+}
+function bigNumber(){
+  var T=tasks(), b=boardBase(), doneToday=0, doneTotal=0;
+  T.forEach(function(t){ if(t.status!=="done")return; doneTotal++; var ud=updDate(t.updated); if(sameDay(ud,b))doneToday++ });
+  return '<div class="card" style="display:flex;flex-direction:column;justify-content:center"><h3 style="font-size:15px;margin-bottom:2px">مهام خلصت النهاردة</h3><div class="bignum">'+doneToday+'</div><div class="note" style="margin-top:8px;font-size:11.5px">من إجمالي '+doneTotal+' مهمة خلصت في البورد</div></div>';
+}
+function actFeed(){
+  var A=(S.today||[]).slice().reverse().slice(0,9);
+  if(!A.length)return "";
+  return '<div class="card"><h3 style="font-size:15px">آخر حركة النهاردة</h3><div class="tl">'+A.map(function(x){
+    var m=(S.team||[]).filter(function(z){return z.id===x.agentId})[0]||{};
+    return '<div class="tlrow"><span class="tm">'+esc(x.time||"")+'</span><span class="tx"><b>'+esc(x.project||"")+'</b> — '+esc(x.text||"")+(m.name?' <span class="note">· '+esc(m.name)+'</span>':'')+'</span></div>'
+  }).join("")+'</div></div>';
+}
+function insights(){
+  return '<div class="mini" style="margin-top:14px">'+weeklyBars()+bigNumber()+'</div>'+actFeed();
+}
+var PTYPE={midad:"تصميم",portfolio:"تصميم",almowaten:"تصميم",aqtar:"تصميم",book:"تصميم",qalam:"تصميم",kasheeda:"برمجة",lama:"برمجة",lantern:"برمجة",hub:"برمجة",plugins:"برمجة",bizapp:"برمجة",manhag:"متابعة",org:"متابعة",outreach:"متابعة",ajyal:"متابعة",growth:"متابعة",nooni:"تسويق",marketing:"تسويق",video:"تسويق",income:"تسويق",kids:"تسويق"};
+var GOALS=[{label:"مِداد",ids:["midad"]},{label:"نوني",ids:["nooni"]},{label:"المنتجات والدخل",ids:["income","marketing"]},{label:"التطوير الشخصي",ids:["growth"]}];
+function prioBadge(t){
+  if(!t||!t.priority)return "";
+  var c=t.priority==="high"?"h":(t.priority==="mid"||t.priority==="medium"?"m":"l");
+  var l=t.priority==="high"?"عالية":((t.priority==="mid"||t.priority==="medium")?"متوسطة":"منخفضة");
+  return '<span class="pb '+c+'">'+l+'</span>';
+}
+function lastMoveFor(pid){
+  var pn=(S.projects[pid]||{}).name||"";
+  var A=(S.today||[]).filter(function(x){return x.project===pn});
+  if(A.length)return A[A.length-1].time+" — "+A[A.length-1].text;
+  var ts=tasks().filter(function(t){return t.projectId===pid});
+  ts.sort(function(a,b){return String(b.updated||"").localeCompare(String(a.updated||""))});
+  return ts.length?ts[0].updated:"مفيش حركة مسجلة";
+}
+function projLog(){
+  var tags=["الكل","تصميم","برمجة","متابعة","تسويق"];
+  var cur=f.ptag||"الكل";
+  var qq=(f.pq||'').trim().toLowerCase();
+  var rows=Object.keys(S.projects).map(function(id){
+    var o=planOf(id),p=S.projects[id];
+    return {id:id,name:p.name||id,type:PTYPE[id]||"متابعة",last:lastMoveFor(id),st:o.st,done:o.done,total:o.total};
+  }).filter(function(r){return (cur==="الكل"||r.type===cur)&&(!qq||((r.name+' '+r.type+' '+r.last).toLowerCase().indexOf(qq)>=0))});
+  var chips=tags.map(function(t){return '<button class="pill" style="font-size:11.5px;padding:4px 10px;'+(cur===t?"background:#22261A;color:#F6F1E2":"")+'" onclick="f.ptag=\''+t+'\';render()">'+t+'</button>'}).join(" ");
+  var body=rows.map(function(r){
+    var pc=r.total?Math.round(r.done/r.total*100):0;
+    var sb=r.st>=3?['d','خلص']:(r.st===2?['w','مستني']:['r','شغال']);
+    return '<tr><td><b>'+esc(r.name)+'</b><div class="prog" style="margin-top:5px"><u style="width:'+pc+'%"></u></div></td>'
+      +'<td><span class="ttag">'+r.type+'</span></td>'
+      +'<td class="note" style="font-size:11.5px;line-height:1.5">'+esc(String(r.last).slice(0,70))+'</td>'
+      +'<td><span class="sb '+sb[0]+'">'+sb[1]+'</span><div class="note" style="font-size:11px;margin-top:3px">'+pc+'%</div></td></tr>';
+  }).join("");
+  return '<div class="card" style="margin-top:14px"><div class="row" style="flex-wrap:wrap"><h3 class="sp" style="font-size:15px;margin:0">سجل المشاريع</h3>'+chips+'</div>'
+   +'<input id="pq" placeholder="دور في المشاريع" value="'+esc(f.pq||'')+'" oninput="f.pq=this.value;render()" style="width:100%;margin-top:10px;background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:8px 12px;font:inherit;font-size:12.5px">'
+   +'<div style="overflow-x:auto;margin-top:10px"><table class="logt"><thead><tr><th>المشروع</th><th>النوع</th><th>آخر حركة</th><th>الحالة</th></tr></thead><tbody>'
+   +(body||'<tr><td colspan="4" class="note">مفيش مشاريع بالوسم ده</td></tr>')+'</tbody></table></div></div>';
+}
+function goals(){
+  var T=tasks();
+  var rows=GOALS.map(function(g){
+    var ts=T.filter(function(t){return g.ids.indexOf(t.projectId)>=0});
+    var done=ts.filter(function(t){return t.status==="done"}).length;
+    var pct=ts.length?Math.round(done/ts.length*100):0;
+    return '<div class="goal"><div class="gr"><b class="sp">'+esc(g.label)+'</b><span class="note">'+done+'/'+ts.length+'</span><b style="font-size:12px">'+pct+'%</b></div><div class="prog"><u style="width:'+pct+'%"></u></div></div>';
+  }).join("");
+  return '<div class="card" style="margin-top:14px"><h3 style="font-size:15px">أهدافي</h3><div class="note" style="font-size:11.5px">النسبة محسوبة من مهام الهدف في البورد</div>'+rows+'</div>';
+}
+function weekStrip(){
+  var b=boardBase(), names=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+  var start=new Date(b.getFullYear(),b.getMonth(),b.getDate()-((b.getDay()+1)%7));
+  var cells="";
+  for(var i=0;i<7;i++){var d=new Date(start.getFullYear(),start.getMonth(),start.getDate()+i);
+    cells+='<div class="wkd '+(sameDay(d,b)?"on":"")+'"><b>'+(i===0?"س":names[d.getDay()].slice(0,3))+'</b><em>'+d.getDate()+'</em></div>';}
+  var evs=(S.events||[]).filter(function(e){return e.date&&sameDay(new Date(e.date),b)});
+  var list=evs.length?evs.map(function(e){return '<div class="tlrow"><span class="tm">'+esc(e.time||"")+'</span><span class="tx">'+esc(e.title||"")+'</span></div>'}).join(""):'<div class="note" style="margin-top:10px">مفيش مواعيد مسجّلة النهاردة.</div>';
+  return '<div class="card" style="margin-bottom:14px"><h3 style="font-size:15px">الأسبوع</h3><div class="wk">'+cells+'</div><h3 style="font-size:14px;margin-top:16px">مواعيد النهاردة</h3><div class="tl">'+list+'</div></div>';
+}
+function statRow(){
+  var P=Object.keys(S.projects),T=tasks();
+  var done=T.filter(function(t){return t.status==="done"}).length;
+  var run=T.filter(function(t){return t.status==="doing"}).length;
+  var wait=T.filter(function(t){return t.status==="review"||t.status==="revision"}).length;
+  return '<div class="stats">'
+   +'<div class="stat"><b>'+P.length+'</b><span>كل المشاريع</span></div>'
+   +'<div class="stat"><b style="color:#3F6B22">'+done+'</b><span>خلصت</span></div>'
+   +'<div class="stat"><b style="color:#2A5C86">'+run+'</b><span>شغالة</span></div>'
+   +'<div class="stat"><b style="color:#B07A15">'+wait+'</b><span>مستنية</span></div></div>';
+}
 function plan(){
   var ids=Object.keys(S.projects);
   var P=ids.map(function(id){var o=planOf(id);o.id=id;o.p=S.projects[id];return o});
@@ -450,26 +599,50 @@ function plan(){
   var rail='<button class="rn '+(cur===""?"on":"")+'" data-stage=""><em>كل المشاريع</em><b>'+P.length+'</b></button>'
     +STAGES.map(function(s,i){return '<button class="rn '+(cur===String(i)?"on":"")+'" data-stage="'+i+'"><i>'+s[1]+'</i><em>'+s[0]+'</em><b>'+cnt[i]+'</b></button>'}).join("");
   var head='<div class="card" style="margin-bottom:14px"><div class="row" style="flex-wrap:wrap"><h2 style="margin:0;font-size:19px">خطة العمل</h2><span class="sp"></span><button class="pill" onclick="notifM()" style="font-size:12px;padding:5px 12px">الإشعارات</button>'
+    +'<button class="btn sm" onclick="newTaskM()" style="font-size:12px;padding:5px 12px">+ مهمة جديدة</button>'
     +'<span class="tag">'+P.length+' مشروع</span><span class="tag">'+wsum+' مستني ردك</span></div>'
-    +'<p class="note" style="margin:6px 0 12px">كل مشروع كارت: هو فين في الخطة، كام خلص من كام، والخطوة الجاية ومين مسؤول عنها.</p>'
+    +'<p class="note" style="margin:6px 0 10px">كل مشروع كارت: هو فين في الخطة، كام خلص من كام، والخطوة الجاية ومين مسؤول عنها.</p>'
+    +'<input id="sq" placeholder="دور على مشروع أو مهمة" value="'+esc(f.q||'')+'" oninput="f.q=this.value;render()" style="width:100%;margin:0 0 12px;background:var(--chip);border:1px solid var(--line);border-radius:99px;padding:9px 14px;font:inherit;font-size:13px">'
     +'<div class="rail">'+rail+'</div>'
     +'<div class="stamp"><span class="dot"></span>آخر تحديث: '+esc(D.generated_label)+'</div></div>';
   var body=active.length?'<div class="pgrid">'+active.map(function(x,i){return planCard(x,i)}).join("")+'</div>':'<div class="card empty">مفيش مشاريع في المرحلة دي</div>';
   var quiet=rest.length?'<div class="card" style="margin-top:14px"><h3 style="font-size:15px">مشاريع ماشية في الخطة</h3><div class="list">'
     +rest.map(function(x){return '<div class="qrow" data-p="'+x.id+'"><span class="av sm" style="background:var(--chip)">'+esc((x.p.owner||"؟")[0])+'</span><div class="sp"><div>'+esc(x.p.name)+'</div><div class="note">'+esc(x.p.state||"")+'</div></div><span class="stg s'+x.st+'">'+STAGES[x.st][0]+'</span><span class="note">'+x.done+'/'+x.total+'</span></div>'}).join("")
     +'</div></div>':'';
-  return heroCard()+head+body+quiet+reviewList();
+  return heroCard()+statRow()+weekStrip()+head+body+quiet+projLog()+weeklyBars()+actFeed()+goals()+teamMini()+reviewList()+bigNumber();
 }
 
 
+function teamMini(){
+  var T=S.team||[];
+  if(!T.length)return "";
+  var rows=T.map(function(x){
+    var mine=tasks().filter(function(t){return t.agentId===x.id});
+    var doing=mine.filter(function(t){return t.status==="doing"}).length;
+    var waiting=mine.filter(function(t){return t.status==="review"||t.status==="revision"}).length;
+    var stt=doing?["شغال","#7CB342"]:(waiting?["مستني ردك","#F0A93B"]:["واقف","#B9B39F"]);
+    var lastA=(S.today||[]).slice().reverse().filter(function(z){return z.agentId===x.id})[0];
+    var lastTxt=lastA?(lastA.text+' · '+lastA.time):(mine.length?mine[0].title:"مفيش نشاط مسجل");
+    var nm=x.name.indexOf('Google ')===0?x.name.slice(7):x.name;
+    return '<div class="qrow"><span class="av sm" style="background:var(--chip)">'+esc(nm[0])+'</span><div class="sp"><div style="font-size:13px"><b>'+esc(nm)+'</b></div><div class="note" style="font-size:11.5px;line-height:1.5">'+esc(String(lastTxt).slice(0,90))+'</div></div><span class="sdot" style="background:'+stt[1]+'"></span></div>';
+  }).join("");
+  return '<div class="card" style="margin-top:14px"><div class="row"><h3 class="sp" style="font-size:15px;margin:0">الفريق</h3><span class="note" style="font-size:11.5px">آخر حاجة كل واحد شغال عليها</span></div><div class="list" style="margin-top:8px">'+rows+'</div></div>';
+}
 function team(){
   var T=S.team||[],live=T.filter(function(x){return x.status==="live"}).length,used={};
   tasks().forEach(function(t){if(t.tool)used[t.tool]=(used[t.tool]||0)+1});
   return '<div class="card" style="margin-bottom:14px"><div class="row" style="flex-wrap:wrap"><h2 style="margin:0;font-size:19px" class="sp">الفريق</h2><span class="tag">'+T.length+' أعضاء</span><span class="tag">'+live+' شغالين دلوقتي</span></div>'
    +'<p class="note" style="margin:6px 0 0">كل عضو هنا شغال فعلًا على مشروع. اللي مكتوب عليه «متاح» موجود في الفريق بس مش عليه شغل دلوقتي.</p></div>'
    +'<div class="pgrid">'+T.map(function(x){var n=used[x.name]||0;
+     var mine=tasks().filter(function(t){return t.agentId===x.id});
+     var doing=mine.filter(function(t){return t.status==="doing"}).length;
+     var waiting=mine.filter(function(t){return t.status==="review"||t.status==="revision"}).length;
+     var stt=doing?["شغال","#7CB342"]:(waiting?["مستني ردك","#F0A93B"]:["واقف","#B9B39F"]);
+     var lastA=(S.today||[]).slice().reverse().filter(function(z){return z.agentId===x.id})[0];
+     var lastTxt=lastA?lastA.text:(mine.length?mine[0].title:"");
      return '<div class="pcard" style="cursor:default"><div class="row"><span class="av" style="background:var(--chip)">'+esc((x.name.indexOf('Google ')===0?x.name.slice(7):x.name)[0])+'</span><div class="sp"><b class="pt">'+esc(x.name)+'</b><div class="note">'+esc(x.role||"")+'</div></div><span class="stg '+(x.status==="live"?"s1":"")+'">'+(x.status==="live"?"شغال دلوقتي":"متاح — مش مستخدم")+'</span></div>'
-     +'<div class="row" style="margin-top:10px;flex-wrap:wrap"><span class="note">الحساب: '+esc(x.acct||"—")+'</span><span class="sp"></span>'+(n?'<span class="tag">'+n+' مهمة</span>':'')+'</div>'+(x.where&&x.where!=="—"?'<div class="note" style="margin-top:2px">'+esc(x.where)+'</div>':'')+'</div>'}).join("")+'</div>';
+     +'<div class="note" style="margin-top:8px;font-size:12px;line-height:1.5">'+esc(lastTxt||"مفيش نشاط مسجل")+'</div>'
+     +'<div class="row" style="margin-top:10px;flex-wrap:wrap"><span class="sdot" style="background:'+stt[1]+'"></span><span class="note">'+stt[0]+'</span><span class="sp"></span><span class="note">الحساب: '+esc(x.acct||"—")+'</span>'+(n?'<span class="tag">'+n+' مهمة</span>':'')+'</div>'+(x.where&&x.where!=="—"?'<div class="note" style="margin-top:2px">'+esc(x.where)+'</div>':'')+'</div>'}).join("")+'</div>';
 }
 
 function dash(){var __rv=reviewList();
@@ -495,7 +668,7 @@ function agentRows(){const T=tasks();return Object.entries(S.agents).map(([id,a]
   return `<div class="row">${avatar(a)}<div class="sp"><div><b>${esc(a.name)}</b> <span class="note">${esc(a.role||"")}</span></div><div class="note">${esc(a.current||"")}</div></div><span class="tag">${mine.length?d+"/"+mine.length:"—"}</span></div>`}).join("")}
 function dvRow(d){return `<div class="dv"><span class="av sm" style="background:var(--y)">؟</span><div class="sp"><b>${esc(d.title)}</b><div class="note">${esc(d.project||"")} · ${esc(d.type||"قرار")} · منذ ${esc(d.since||"")}</div></div></div>`}
 function taskItem(t){const a=ag(t.agentId),p=proj(t.projectId);
-  return `<div class="item" onclick="openTask('${t.id}')"><div class="row">${avatar(a,"sm")}<b class="sp">${esc(t.title)}</b><span class="tag">${ST[t.status]}</span></div><div class="note">${esc(p?.name||"بدون مشروع")}${t.tool?` <span class="tchip">${esc(t.tool)}</span>`:""} · ${esc(t.updated||"")}${t.mine?' <span class="mine">تعديلك</span>':""}${t.unlinked?' <span class="tag" style="border-style:dashed;opacity:.7">مش مربوط بتودو</span>':""}</div>${outLine(t)}</div>`}
+  return `<div class="item" onclick="openTask('${t.id}')"><div class="row">${avatar(a,"sm")}<b class="sp">${esc(t.title)}</b><span class="tag">${ST[t.status]}</span></div><div class="note">${esc(p?.name||"بدون مشروع")}${prioBadge(t)?` ${prioBadge(t)}`:""}${t.tool?` <span class="tchip">${esc(t.tool)}</span>`:""} · ${esc(t.updated||"")}${t.mine?' <span class="mine">تعديلك</span>':""}${t.unlinked?' <span class="tag" style="border-style:dashed;opacity:.7">مش مربوط بتودو</span>':""}</div>${outLine(t)}</div>`}
 function projCard(id){const p=S.projects[id],n=projPct(id);
   return `<div class="item" onclick="view='board';f.p='${id}';render()"><div class="row"><b class="sp" style="font-size:13px">${esc(p.name)}</b><span class="tag">${n}%</span></div><div class="note" style="margin:2px 0 8px">${esc(p.state||"")}</div><div class="prog"><u style="width:${n}%"></u></div></div>`}
 
@@ -514,7 +687,7 @@ function board(){
   <span class="note">${T.length} مهمة</span><span class="sp"></span>${TK?'<button class="btn sm" onclick="newTaskM()">+ مهمة جديدة</button>':''}</div>
   <div class="board">${COLS.map(([k,n])=>{const c=T.filter(t=>t.status===k);
    return `<div class="col"><h4><span>${n}</span><span class="tag">${c.length}</span></h4>${c.map(t=>{const a=ag(t.agentId),s=t.subtasks||[];
-    return `<div class="tc" onclick="openTask('${t.id}')"><h5>${esc(t.title)}</h5><div class="note">${esc(proj(t.projectId)?.name||"")}${t.unlinked?' <span class="tag" style="border-style:dashed;opacity:.7">مش مربوط بتودو</span>':""}</div>${outLine(t)}
+    return `<div class="tc" onclick="openTask('${t.id}')"><h5>${esc(t.title)}</h5><div class="note">${esc(proj(t.projectId)?.name||"")} ${prioBadge(t)}${t.unlinked?' <span class="tag" style="border-style:dashed;opacity:.7">مش مربوط بتودو</span>':""}</div>${outLine(t)}
     <div class="prog" style="margin:8px 0"><u style="width:${pct(t)}%"></u></div>
     <div class="row">${avatar(a,"sm")}<span class="note sp">${esc(a?.name||"غير مُسندة")}${t.tool?` · ${esc(t.tool)}`:""}</span><span class="tag">☑ ${s.filter(x=>x.d).length}/${s.length}</span></div></div>`}).join("")||'<div class="note" style="padding:6px 8px">فاضي</div>'}</div>`}).join("")}</div>`}
 
@@ -679,7 +852,10 @@ async function clearEdit(id){
   try{var r=await fetch("api/clear",{method:"POST",headers:{"content-type":"application/json","x-token":TK},body:JSON.stringify({taskId:id})});
     if(r.ok){if(S.tasks[id])delete S.tasks[id].mine;delete ED[id];renderTask();}}catch(e){}
 }
+function apiOk(){return !/(^|\.)github\.io$/.test(location.hostname)}
 function newTaskM(){
+  if(!apiOk()){showM('<h3>الإضافة من نسخة Cloudflare</h3><p class="note">إضافة المهام وتعديلها بيحتاجوا سيرفر البورد، وهو شغال على نسخة orabiart-work.pages.dev. الفتح والمتابعة والبحث شغالين هنا عادي.</p><div class="row" style="margin-top:14px"><button class="btn" onclick="closeM()">تمام</button></div>');return}
+
   showM('<div class="row"><h3 class="sp" style="margin:0">مهمة جديدة</h3><button class="btn ghost sm" onclick="closeM()">إغلاق ✕</button></div>'
    +'<div class="ed"><label class="note">عنوان المهمة<input id="nT" placeholder="إيه المطلوب"></label>'
    +'<div class="f"><label class="note">المشروع<select id="nP">'+Object.entries(S.projects).map(function(e){return '<option value="'+e[0]+'">'+esc(e[1].name)+'</option>';}).join('')+'</select></label>'
