@@ -28,7 +28,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .logo{background:var(--y);color:#2B2416;padding:8px 20px;border-radius:99px;font-weight:700}
 .nav{display:flex;gap:8px;flex:1;flex-wrap:wrap}
 .pill{border:0;background:var(--chip);padding:8px 18px;border-radius:99px;cursor:pointer}
-.pill.on{background:transparent;border:1px solid var(--ink);color:var(--ink);font-weight:700}
+.pill.on{background:var(--chip);border:1px solid var(--line);color:var(--ink);font-weight:600}
 .pill:focus-visible,.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--b);outline-offset:2px}
 .btn{border:0;background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:99px;cursor:pointer;font-weight:600}
 .btn.ghost{background:var(--chip);color:var(--ink)}.btn.sm{padding:4px 12px;font-size:12px}
@@ -201,6 +201,8 @@ label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
 b,.tag,.tchip,.ptag,.stg,.tx,.pt,.note,.hwait{unicode-bidi:isolate}
 [role=button]{cursor:pointer}
 [role=button]:focus-visible{outline:2px solid var(--ink);outline-offset:2px;border-radius:14px}
+
+@media(max-width:430px){.nav{flex-wrap:wrap;overflow:visible;gap:5px}.pill{padding:6px 10px;font-size:12px}}
 </style>
 </head>
 <body>
