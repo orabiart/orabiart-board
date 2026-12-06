@@ -34,7 +34,7 @@ self.addEventListener("fetch", (e) => {
 // worker asks the board for the current "waiting on you" count.
 self.addEventListener("push", (e) => {
   e.waitUntil((async () => {
-    let title = "البورد", body = "فيه حاجة مستنياك على البورد", tag = "board";
+    let title = "الورشة", body = "فيه حاجة مستنياك على الورشة", tag = "board";
     try {
       if (e.data) {
         const d = e.data.json();
@@ -44,7 +44,7 @@ self.addEventListener("push", (e) => {
         const r = await fetch("/api/push/pending", { cache: "no-store" });
         if (r.ok) {
           const d = await r.json();
-          if (d && d.count > 0) body = "مستنياك: " + d.count + " حاجة على البورد";
+          if (d && d.count > 0) body = "مستنياك: " + d.count + " حاجة على الورشة";
         }
       }
     } catch (err) {}

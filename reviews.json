@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>لوحة قيادة الوكلاء</title>
+<title>الورشة</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -13,11 +13,11 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="البورد">
+<meta name="apple-mobile-web-app-title" content="الورشة">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 
 <style>
-:root{--bg:#FDF6E3;--card:#FFFCF4;--ink:#2B2416;--mut:#8A7F66;--line:#EDE3CC;--chip:#F3E9D2;--y:#F8C63C;--g:#DCEF8A;--b:#C2410C;--r:#E04A2F;--p:#8B3A4A;--s:#FFF8E7}
+:root{--bg:#FAF3E2;--card:#FFFCF4;--ink:#2B2416;--mut:#8A7F66;--line:#EDE3CC;--chip:#F3E9D2;--y:#F8C63C;--g:#DCEF8A;--b:#C2410C;--r:#E04A2F;--p:#8B3A4A;--s:#FFF8E7}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17140E;--card:#211C13;--ink:#F5EEDC;--mut:#A79C82;--line:#332C1F;--chip:#2B2418;--s:#1C1810}}
 :root[data-theme="dark"]{--bg:#17140E;--card:#211C13;--ink:#F5EEDC;--mut:#A79C82;--line:#332C1F;--chip:#2B2418;--s:#1C1810}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -162,7 +162,7 @@ label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
 </head>
 <body>
 <div class="top">
-  <div class="logo">AgentHub</div>
+  <div class="logo">الورشة</div>
   <div class="nav" id="nav"></div>
   <button class="pill" id="theme" aria-label="تبديل الوضع">◐</button>
   <button class="pill" id="install" style="display:none" onclick="doInstall()">تثبيت التطبيق</button>
@@ -428,7 +428,7 @@ function shareProj(id){
   var p=S.projects[id]||{},o=planOf(id);
   var txt=(p.name||"")+" — "+STAGES[o.st][0]+" · "+o.done+"/"+o.total+" مهمة. الخطوة الجاية: "+o.own+" — "+o.nx;
   try{
-    if(navigator.share){navigator.share({title:p.name||"البورد",text:txt,url:location.href}).catch(function(){})}
+    if(navigator.share){navigator.share({title:p.name||"الورشة",text:txt,url:location.href}).catch(function(){})}
     else{ navigator.clipboard.writeText(txt+" "+location.href); alert("اتنسخ") }
   }catch(e){}
 }
