@@ -209,7 +209,7 @@ b,.tag,.tchip,.ptag,.stg,.tx,.pt,.note,.hwait{unicode-bidi:isolate}
   <div class="nav" id="nav"></div>
   <button class="pill" id="theme" aria-label="تبديل الوضع">◐</button>
   <button class="pill" id="install" style="display:none" onclick="doInstall()">تثبيت التطبيق</button>
-  <button class="btn" id="reload">تحديث</button>
+  <button class="btn ghost sm" id="reload">تحديث</button>
   <button class="pill" id="keyBtn" style="display:none;opacity:.45;font-size:13px" title="إعدادات" aria-label="إعدادات" onclick="keyM()">⚙</button>
 </div>
 <main id="main"><div class="card empty">بتحميل حالة الشغل…</div></main>
