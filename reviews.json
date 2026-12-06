@@ -74,7 +74,7 @@ main{padding:6px 22px 40px;max-width:1500px;margin:auto}
 .s1{background:var(--y);color:#141414}.s2{background:#141414;color:#fff}.s3{background:var(--g);color:#141414}.s4{background:var(--card)}
 .bars{display:flex;gap:12px;align-items:flex-end;height:170px;padding-top:10px}
 .bar{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
-.bar i{display:block;width:100%;border-radius:14px;background:var(--chip);min-height:6px;position:relative}
+.bar i{display:block;flex:none;width:100%;border-radius:14px;background:linear-gradient(180deg,#D6E97F,#A9CE4F);min-height:6px;position:relative}
 .bar i span{position:absolute;inset:auto 0 0;border-radius:14px;background:var(--ink)}
 .bar em{font-style:normal;font-size:12px;color:var(--mut);text-align:center}
 .row{display:flex;align-items:center;gap:10px}.sp{flex:1}
@@ -494,8 +494,8 @@ function weeklyBars(){
   for(var i=6;i>=0;i--){var d=new Date(b.getFullYear(),b.getMonth(),b.getDate()-i);days.push({d:d,n:0})}
   T.forEach(function(t){ if(t.status!=="done")return; var ud=updDate(t.updated); if(!ud)return; days.forEach(function(x){if(sameDay(x.d,ud))x.n++}) });
   var max=Math.max.apply(null,days.map(function(x){return x.n}).concat([1]));
-  var names=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
-  var bars=days.map(function(x){var h=Math.round(x.n/max*78);return '<div class="bar"><b>'+(x.n||"")+'</b><i style="height:'+Math.max(5,h)+'px"></i><em>'+names[x.d.getDay()].slice(0,4)+'</em></div>'}).join("");
+  var names=["أحد","اثن","ثلا","أرب","خمي","جمع","سبت"];
+  var bars=days.map(function(x){var h=Math.round(x.n/max*78);return '<div class="bar"><b>'+(x.n||"")+'</b><i style="height:'+Math.max(6,h)+'px"></i><em>'+names[x.d.getDay()]+'</em></div>'}).join("");
   var tot=days.reduce(function(a,x){return a+x.n},0);
   var moved={};tasks().forEach(function(t){var ud=updDate(t.updated);if(ud&&ud>=days[0].d)moved[t.projectId]=1});
   var mv=Object.keys(moved).length;
