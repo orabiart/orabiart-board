@@ -128,18 +128,18 @@ label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
 
 .tchip{font-size:11px;padding:2px 9px;border-radius:99px;background:var(--chip);color:var(--mut);white-space:nowrap}
 
-.hero{position:relative;overflow:hidden;border-radius:26px;padding:18px;margin-bottom:14px;background:linear-gradient(170deg,#FFFBEF 0%,#FDF3DC 100%);border:1px solid #F0E4C6;color:#2B2416}
-.hero .hgreet{font-size:15px;color:#8A7F66}
+.hero{position:relative;overflow:hidden;border-radius:26px;padding:18px;margin-bottom:14px;background:linear-gradient(160deg,#23271D 0%,#14170F 100%);border:1px solid #333827;color:#F6F1E2}
+.hero .hgreet{font-size:15px;color:#AEB394}
 .hero .hq{font-size:18px;font-weight:700;line-height:1.4;max-width:64%;margin-top:2px}
 .hero .hring{position:absolute;left:16px;top:18px;width:74px;height:74px}
-.hero .hstat{margin-top:8px;font-size:12px;color:#8A7F66}
-.hero .hstat b{display:block;font-size:30px;line-height:1.05;color:#C2410C;font-weight:700}
+.hero .hstat{margin-top:8px;font-size:12px;color:#B7BB9E}
+.hero .hstat b{display:block;font-size:30px;line-height:1.05;color:#D6E97F;font-weight:700}
 .hero .hchick{position:absolute;left:14px;bottom:64px;width:104px;height:104px;pointer-events:none}
-.hero .hwait{display:inline-block;margin-top:10px;font-size:12px;background:#6E1220;color:#FFE9EC;border-radius:99px;padding:3px 10px}
-.hero .hask{position:relative;z-index:2;margin-top:12px;display:flex;align-items:center;gap:8px;background:#FFFCF4;border:1px solid #EADFC2;border-radius:99px;padding:5px 5px 5px 10px}
-.hero .hask input{background:transparent;border:0;color:#2B2416;padding:8px 4px;width:100%}
-.hero .hask input::placeholder{color:#A99C7E}
-.hero .hask .mbtn{flex:none;width:34px;height:34px;border-radius:50%;background:#F8C63C;border:0;display:grid;place-items:center;cursor:pointer;color:#2B2416}
+.hero .hwait{display:inline-block;margin-top:10px;font-size:12px;background:#F6E7C4;color:#22261A;border-radius:99px;padding:3px 10px;font-weight:600}
+.hero .hask{position:relative;z-index:2;margin-top:12px;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);border-radius:99px;padding:5px 5px 5px 10px}
+.hero .hask input{background:transparent;border:0;color:#F6F1E2;padding:8px 4px;width:100%}
+.hero .hask input::placeholder{color:#9CA189}
+.hero .hask .mbtn{flex:none;width:34px;height:34px;border-radius:50%;background:#D6E97F;border:0;display:grid;place-items:center;cursor:pointer;color:#20231A}
 .pcard.k0{background:#FCE7EA;color:#6E1220}.pcard.k1{background:#F4571F;color:#FFF6EF}.pcard.k2{background:#6E1220;color:#FFE9EC}.pcard.k3{background:#F1E4C4;color:#4A3A1F}
 .pcard .pt{font-size:15px;line-height:1.35;font-weight:700}
 .pcard .psub{font-size:12px;opacity:.78;margin-top:2px}
@@ -155,6 +155,8 @@ label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
 .pwait{font-size:11px;border-radius:99px;padding:2px 9px;background:rgba(0,0,0,.12);font-weight:700;white-space:nowrap}
 .pcard.k1 .pwait,.pcard.k2 .pwait{background:rgba(255,255,255,.28)}
 .chick{animation:floaty 3.4s ease-in-out infinite alternate;transform-origin:50% 90%}
+.hero img.hchick{object-fit:contain;filter:drop-shadow(0 6px 14px rgba(0,0,0,.45))}
+.hero .ring .tr{stroke:rgba(255,255,255,.2)}.hero .ring .fg{stroke:#D6E97F}
 @keyframes floaty{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-4px) rotate(1.5deg)}}
 @media(prefers-reduced-motion:reduce){.chick{animation:none}}
 @media(min-width:980px){.hero{padding:24px}.hero .hq{font-size:23px;max-width:56%}.hero .hchick{width:150px;height:150px;bottom:70px;left:26px}.hero .hring{width:92px;height:92px;left:26px;top:22px}.hero .hstat b{font-size:40px}}
@@ -386,7 +388,7 @@ function heroCard(){
   return '<div class="hero"><div class="hgreet">أهلاً محمد</div><div class="hq">جاهز نخلّص حاجة النهاردة؟</div>'
    +'<div class="hring">'+ringSVG(pctDone,74)+'</div>'
    +'<div class="hstat">حالة الشغل<b>'+pctDone+'%</b><span style="font-size:11px">'+done+' من '+total+' مهمة خلصت</span></div>'
-   +CHICK[kind]
+   +'<img class="hchick chick" src="hero-creature.png" alt="" width="104" height="104" decoding="async">'
    +(w?'<span class="hwait">'+w+' حاجة مستنية ردك</span>':'')
    +'<div class="hask"><button class="mbtn" onclick="micTap()" aria-label="دور"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3"/></svg></button>'
    +'<input id="q" placeholder="دور على مشروع أو مهمة" value="'+esc(f.q||"")+'" oninput="f.q=this.value;renderSearch()"></div></div>';
