@@ -17,7 +17,7 @@ jobs:
         run: |
           set -e
           SRC=https://orabiart-work.pages.dev
-          for f in index.html data.json reviews.json manifest.webmanifest sw.js; do
+          for f in index.html data.json reviews.json manifest.webmanifest sw.js hero-creature.png; do
             curl -fsSL "$SRC/$f?v=$(date +%s)" -o "$f"
           done
           mkdir -p icons
