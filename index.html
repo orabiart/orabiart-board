@@ -37,7 +37,7 @@ main{padding:6px 22px 40px;max-width:1500px;margin:auto}
 .mini{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .bars{display:flex;align-items:flex-end;gap:5px;height:92px;margin-top:12px}
 .bar{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;height:100%}
-.bar i{display:block;width:100%;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#D6E97F,#A9CE4F);min-height:5px}
+.bar i{display:block;flex:none;width:100%;border-radius:7px 7px 3px 3px;background:linear-gradient(180deg,#D6E97F,#A9CE4F);min-height:5px}
 .bar b{font-size:11px;color:var(--mut);font-weight:600}
 .bar em{font-size:9.5px;color:var(--mut);font-style:normal;white-space:nowrap}
 .bignum{font-size:44px;font-weight:700;line-height:1;color:#C2410C;margin-top:6px}
@@ -191,7 +191,7 @@ label{font-size:12px;color:var(--mut);display:block;margin-bottom:3px}
 .hero .ring .tr{stroke:rgba(255,255,255,.2)}.hero .ring .fg{stroke:#D6E97F}
 @keyframes floaty{from{transform:translateY(0) rotate(-1.5deg)}to{transform:translateY(-4px) rotate(1.5deg)}}
 @media(prefers-reduced-motion:reduce){.chick{animation:none}}
-@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat b{font-size:24px}.bars{height:66px;gap:4px}.bar i{border-radius:6px}.bar b{font-size:10px}.bar em{font-size:9px}.bignum{font-size:38px}.mini{gap:10px}.logt{font-size:12px}.logt td{padding:8px 0}}
+@media(max-width:520px){.stats{grid-template-columns:repeat(2,1fr);gap:8px}.stat b{font-size:24px}.bars{height:84px;gap:4px}.bar i{border-radius:6px}.bar b{font-size:10px}.bar em{font-size:9px}.bignum{font-size:38px}.mini{gap:10px}.logt{font-size:12px}.logt td{padding:8px 0}}
 @media(min-width:980px){.hero{padding:24px}.hero .hq{font-size:23px;max-width:56%}.hero .hchick{width:150px;height:150px;bottom:70px;left:26px}.hero .hring{width:92px;height:92px;left:26px;top:22px}.hero .hstat b{font-size:40px}}
 </style>
 </head>
@@ -617,17 +617,18 @@ function plan(){
 function teamMini(){
   var T=S.team||[];
   if(!T.length)return "";
+  var ALL=tasks();
   var rows=T.map(function(x){
-    var mine=tasks().filter(function(t){return t.agentId===x.id});
+    var mine=ALL.filter(function(t){return t.tool===x.name});
     var doing=mine.filter(function(t){return t.status==="doing"}).length;
     var waiting=mine.filter(function(t){return t.status==="review"||t.status==="revision"}).length;
     var stt=doing?["شغال","#7CB342"]:(waiting?["مستني ردك","#F0A93B"]:["واقف","#B9B39F"]);
-    var lastA=(S.today||[]).slice().reverse().filter(function(z){return z.agentId===x.id})[0];
-    var lastTxt=lastA?(lastA.text+' · '+lastA.time):(mine.length?mine[0].title:"مفيش نشاط مسجل");
+    var lastT=mine.slice().sort(function(a,b){return String(b.updated||"").localeCompare(String(a.updated||""))})[0];
+    var lastTxt=lastT?(lastT.title+' · '+(lastT.updated||'')):"مفيش مهمة مسجلة بالأداة دي";
     var nm=x.name.indexOf('Google ')===0?x.name.slice(7):x.name;
-    return '<div class="qrow"><span class="av sm" style="background:var(--chip)">'+esc(nm[0])+'</span><div class="sp"><div style="font-size:13px"><b>'+esc(nm)+'</b></div><div class="note" style="font-size:11.5px;line-height:1.5">'+esc(String(lastTxt).slice(0,90))+'</div></div><span class="sdot" style="background:'+stt[1]+'"></span></div>';
+    return '<div class="qrow"><span class="av sm" style="background:var(--chip)">'+esc(nm[0])+'</span><div class="sp"><div style="font-size:13px"><b>'+esc(nm)+'</b>'+(mine.length?' <span class="note" style="font-size:11px">'+mine.length+' مهمة</span>':'')+'</div><div class="note" style="font-size:11.5px;line-height:1.5">'+esc(String(lastTxt).slice(0,80))+'</div></div><span class="sdot" style="background:'+stt[1]+'"></span></div>';
   }).join("");
-  return '<div class="card" style="margin-top:14px"><div class="row"><h3 class="sp" style="font-size:15px;margin:0">الفريق</h3><span class="note" style="font-size:11.5px">آخر حاجة كل واحد شغال عليها</span></div><div class="list" style="margin-top:8px">'+rows+'</div></div>';
+  return '<div class="card" style="margin-top:14px"><div class="row"><h3 class="sp" style="font-size:15px;margin:0">الفريق</h3><span class="note" style="font-size:11.5px">آخر شغل مسجل لكل أداة</span></div><div class="list" style="margin-top:8px">'+rows+'</div></div>';
 }
 function team(){
   var T=S.team||[],live=T.filter(function(x){return x.status==="live"}).length,used={};
@@ -635,7 +636,7 @@ function team(){
   return '<div class="card" style="margin-bottom:14px"><div class="row" style="flex-wrap:wrap"><h2 style="margin:0;font-size:19px" class="sp">الفريق</h2><span class="tag">'+T.length+' أعضاء</span><span class="tag">'+live+' شغالين دلوقتي</span></div>'
    +'<p class="note" style="margin:6px 0 0">كل عضو هنا شغال فعلًا على مشروع. اللي مكتوب عليه «متاح» موجود في الفريق بس مش عليه شغل دلوقتي.</p></div>'
    +'<div class="pgrid">'+T.map(function(x){var n=used[x.name]||0;
-     var mine=tasks().filter(function(t){return t.agentId===x.id});
+     var mine=tasks().filter(function(t){return t.tool===x.name||t.agentId===x.id});
      var doing=mine.filter(function(t){return t.status==="doing"}).length;
      var waiting=mine.filter(function(t){return t.status==="review"||t.status==="revision"}).length;
      var stt=doing?["شغال","#7CB342"]:(waiting?["مستني ردك","#F0A93B"]:["واقف","#B9B39F"]);
