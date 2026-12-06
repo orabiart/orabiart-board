@@ -1,0 +1,66 @@
+name: mirror-sync
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: mirror-sync
+  cancel-in-progress: true
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull the live board and adapt paths
+        run: |
+          set -e
+          SRC=https://orabiart-work.pages.dev
+          for f in index.html data.json reviews.json manifest.webmanifest sw.js; do
+            curl -fsSL "$SRC/$f?v=$(date +%s)" -o "$f"
+          done
+          mkdir -p icons
+          for i in icon-192.png icon-512.png maskable-512.png apple-touch-icon.png; do
+            curl -fsSL "$SRC/icons/$i?v=$(date +%s)" -o "icons/$i"
+          done
+          python3 - <<'PY'
+          def rw(p, pairs):
+              s = open(p, encoding='utf-8').read()
+              for a, b in pairs:
+                  s = s.replace(a, b)
+              open(p, 'w', encoding='utf-8').write(s)
+          rw('index.html', [
+              ('href="/manifest.webmanifest"', 'href="manifest.webmanifest"'),
+              ('href="/icons/apple-touch-icon.png"', 'href="icons/apple-touch-icon.png"'),
+              ('navigator.serviceWorker.register("/sw.js")', 'navigator.serviceWorker.register("sw.js")'),
+          ])
+          rw('manifest.webmanifest', [
+              ('"start_url": "/"', '"start_url": "./"'),
+              ('"scope": "/"', '"scope": "./"'),
+              ('"/icons/', '"icons/'),
+          ])
+          rw('sw.js', [
+              ('["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/apple-touch-icon.png"]',
+               '["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png"]'),
+              ('url.pathname === "/" || url.pathname === "/data.json" || url.pathname === "/index.html"',
+               'url.pathname.endsWith("/") || url.pathname.endsWith("/data.json") || url.pathname.endsWith("/index.html")'),
+              ('caches.match("/index.html")', 'caches.match("./index.html")'),
+              ('icon: "/icons/icon-192.png", badge: "/icons/icon-192.png"', 'icon: "icons/icon-192.png", badge: "icons/icon-192.png"'),
+              ('data: { url: "/" }', 'data: { url: "./" }'),
+              ('openWindow("/")', 'openWindow("./")'),
+              ('const CACHE = "board-v1"', 'const CACHE = "board-mirror-v1"'),
+          ])
+          print('mirror patched')
+          PY
+      - name: Commit if changed
+        run: |
+          git config user.name "board-mirror"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no change"
+          else
+            git commit -m "mirror sync"
+            git push
+          fi
