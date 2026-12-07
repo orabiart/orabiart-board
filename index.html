@@ -211,6 +211,7 @@ b,.tag,.tchip,.ptag,.stg,.tx,.pt,.note,.hwait{unicode-bidi:isolate}
 </style>
 </head>
 <body>
+<script>/* canonical origin: the Cloudflare Pages app */if(/^orabiart\.github\.io$/.test(location.hostname)&&location.search.indexOf("stay=1")<0){location.replace("https://orabiart-work.pages.dev/"+location.search);}</script>
 <div class="top">
   <div class="logo">الورشة</div>
   <div class="nav" id="nav"></div>
@@ -248,6 +249,7 @@ async function load(force){
     S.agents=d.agents||{};S.projects=d.projects||{};S.tasks=d.tasks||{};S.team=d.team||[];S.today=d.today||[];S.events=d.events||[];
     await loadOverlay();
     await mergeEdits();
+    try{await migrateNotes();}catch(e){}
     D={today:d.today||[],decisions:d.decisions||[],generated_label:d.generated_label||"—"};
     loaded=true;lastLoad=Date.now();render();
     try{var w=0;Object.keys(S.tasks).forEach(function(k){var t=S.tasks[k];if(t.status==='review'||t.status==='revision')w++});setBadge(w);}catch(e){}
@@ -850,11 +852,15 @@ function reviewList(){
 }
 function editPanel(t){
   if(!TK){
-    if(ghTok())return '<div class="ed" style="margin-top:16px"><h4 style="margin:0 0 6px">تعديلك</h4>'
-     +'<div class="note">التوكن متسجل على الجهاز ده ✓ — غيّر الحالة من الأزرار فوق، أو اكتب ملاحظتك هنا.</div>'
-     +'<label class="note" style="display:block;margin-top:10px">ملاحظتك لنفسك<input id="eNt" value="'+esc(getNote(t.id))+'" placeholder="اكتب ملاحظتك" oninput="noteGh(\''+t.id+'\',this.value)"></label>'
-     +'<div class="note" style="margin-top:6px">الملاحظة بتفضل على الجهاز ده ومش بتتنشر على البورد العام.</div>'
-     +'<div class="row" style="margin-top:8px"><span class="sp"></span><span id="eMsg" class="note" role="status">'+esc(getNote(t.id)?'محفوظة على الجهاز':'')+'</span></div></div>';
+    if(ghTok()){
+      var mm=t.mine||{},haz=mm.note||"",whn=mm.noteAt?fmtAt(mm.noteAt):"";
+      return '<div class="ed" style="margin-top:16px"><h4 style="margin:0 0 6px">ملاحظتك</h4>'
+       +'<div class="note">التوكن متسجل على الجهاز ده ✓ — الملاحظة بتتنشر على البورد باسمك ووقتها، وبتظهر من أي جهاز.</div>'
+       +'<textarea id="eNt" placeholder="اكتب ملاحظتك" style="margin-top:8px">'+esc(haz)+'</textarea>'
+       +'<div class="row" style="margin-top:8px"><button class="btn" onclick="noteGhSave(\''+t.id+'\')">حفظ الملاحظة</button>'
+       +(haz?'<button class="btn ghost sm" onclick="noteGhSave(\''+t.id+'\',1)">امسح</button>':'')+"\n"
+       +'<span class="sp"></span><span id="eMsg" class="note" role="status">'+esc(haz?('محفوظة'+(mm.noteBy?' · '+mm.noteBy:'')+(whn?' · '+whn:'')):'')+'</span></div></div>';
+    }
     return '<div class="ask" style="margin-top:16px"><b>محتاج توكن GitHub الأول</b>'
      +'<div class="note">عشان تكتب تعليق أو تغيّر حالة أو تضيف مهمة، الصق توكن GitHub مرة واحدة في الإعدادات ⚙. بيتحفظ على الجهاز ده بس.</div>'
      +'<div class="row" style="margin-top:10px"><button class="btn" onclick="setM()">افتح الإعدادات ⚙</button></div></div>';
@@ -888,6 +894,41 @@ async function clearEdit(id){
     if(r.ok){if(S.tasks[id])delete S.tasks[id].mine;delete ED[id];renderTask();}}catch(e){}
 }
 function apiOk(){return !/(^|\.)github\.io$/.test(location.hostname)}
+async function noteGhSave(id,del){
+  var t=S.tasks[id];if(!t)return;
+  if(!ghTok()){needTok();return}
+  var el=document.getElementById("eNt"),m=document.getElementById("eMsg");
+  var txt=del?"":(el?el.value.trim():""),at=new Date().toISOString();
+  if(m){m.textContent="بيتحفظ…";m.style.color="";m.style.fontWeight=""}
+  var prev=t.mine;
+  t.mine=Object.assign({},t.mine,{note:txt,noteAt:txt?at:"",noteBy:txt?"محمد":""});
+  try{
+    await ghWrite("note",function(ov){
+      var cur=ov.status[id]||{status:t.status,at:at};
+      cur.status=cur.status||t.status;cur.at=cur.at||at;
+      if(txt){cur.note=txt;cur.noteAt=at;cur.noteBy="محمد";}else{delete cur.note;delete cur.noteAt;delete cur.noteBy;}
+      ov.status[id]=cur;
+    });
+    setNote(id,"");
+    if(m)m.textContent=txt?"اتحفظت ونزلت على البورد":"اتمسحت";
+    renderTask();render();
+  }catch(e){t.mine=prev;if(m){m.textContent=e.message;m.style.color="#c0392b";m.style.fontWeight="700"}}
+}
+async function migrateNotes(){
+  if(!ghTok())return;
+  var loc=ovNotes(),ids=Object.keys(loc);if(!ids.length)return;
+  var at=new Date().toISOString();
+  try{
+    await ghWrite("notes migration",function(ov){
+      ids.forEach(function(id){
+        var cur=ov.status[id]||{status:(S.tasks[id]&&S.tasks[id].status)||"todo",at:at};
+        if(!cur.note){cur.note=loc[id];cur.noteAt=at;cur.noteBy="محمد";}
+        ov.status[id]=cur;
+      });
+    });
+    try{localStorage.removeItem("ovNotes")}catch(e){}
+  }catch(e){}
+}
 function newTaskM(){
   if(ghTok()){newTaskGh();return}
   if(!apiOk()){needTok();return}
@@ -970,7 +1011,8 @@ function applyOverlay(ov){
   Object.keys(ov.status||{}).forEach(function(id){
     var e=ov.status[id]||{},t=S.tasks[id];if(!t)return;
     if(e.status)t.status=e.status;
-    t.mine={status:e.status||"",at:e.at||"",note:(t.mine&&t.mine.note)||""};
+    var nt=e.note||(t.mine&&t.mine.note)||"";
+    t.mine={status:e.status||"",at:e.at||"",note:nt,noteAt:e.noteAt||"",noteBy:e.noteBy||""};
     if(e.at)t.updated=fmtAt(e.at);
   });
 }
