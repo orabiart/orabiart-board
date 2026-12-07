@@ -829,7 +829,7 @@ function writeFail(el,j){
 }
 async function verdict(id,ok){
   var t=S.tasks[id],m=document.getElementById("vMsg");
-  if(!TK){if(m)m.textContent="افتح اللوحة من رابطك الخاص عشان تقرر";return;}
+  if(!TK){if(m)m.textContent=ghTok()?"الموافقة والرفض بيتسجلوا من نسخة Cloudflare. من هنا تقدر تغيّر الحالة من الأزرار فوق الكارت.":"محتاج توكن GitHub الأول: الصقه مرة واحدة في الإعدادات ⚙، وبعدها تقدر تقرر وتغيّر الحالة.";return;}
   var no=document.getElementById("vNo"),txt=(no?no.value.trim():"");
   if(!ok&&!txt){if(m)m.textContent="اكتب سبب الرفض في سطر";return;}
   var body={taskId:id,status:ok?"doing":"revision",note:(ok?"[موافق] ":"[مرفوض] ")+txt,nextStep:ok?"تنفيذ بعد موافقتك":"تعديل حسب ملاحظتك"};
@@ -849,7 +849,16 @@ function reviewList(){
     return '<div class="item" onclick="openTask(\''+i+'\')"><div class="row">'+(a?'<img class="rv-th" src="'+esc(a.thumb)+'" alt="">':'')+'<div class="sp"><b>'+esc(t.title)+'</b><div class="note">'+esc(proj(t.projectId)?.name||"")+' · '+esc(t.waiting||t.ask||"")+'</div>'+(t.reviewMissing&&!(t.review&&t.review.length)?'<div class="note" style="color:#c0392b">ناقص: '+esc(t.reviewMissing)+'</div>':'')+'</div><span class="tag">افتح الكارت ←</span></div></div>';}).join("")+'</div></section>';
 }
 function editPanel(t){
-  if(!TK)return '<div class="ask" style="margin-top:16px"><b>للتعديل</b><div class="note">افتح اللوحة من رابطك الخاص عشان تغيّر الحالة، تكتب ملاحظتك، وتضيف مهمة.</div></div>';
+  if(!TK){
+    if(ghTok())return '<div class="ed" style="margin-top:16px"><h4 style="margin:0 0 6px">تعديلك</h4>'
+     +'<div class="note">التوكن متسجل على الجهاز ده ✓ — غيّر الحالة من الأزرار فوق، أو اكتب ملاحظتك هنا.</div>'
+     +'<label class="note" style="display:block;margin-top:10px">ملاحظتك لنفسك<input id="eNt" value="'+esc(getNote(t.id))+'" placeholder="اكتب ملاحظتك" oninput="noteGh(\''+t.id+'\',this.value)"></label>'
+     +'<div class="note" style="margin-top:6px">الملاحظة بتفضل على الجهاز ده ومش بتتنشر على البورد العام.</div>'
+     +'<div class="row" style="margin-top:8px"><span class="sp"></span><span id="eMsg" class="note" role="status">'+esc(getNote(t.id)?'محفوظة على الجهاز':'')+'</span></div></div>';
+    return '<div class="ask" style="margin-top:16px"><b>محتاج توكن GitHub الأول</b>'
+     +'<div class="note">عشان تكتب تعليق أو تغيّر حالة أو تضيف مهمة، الصق توكن GitHub مرة واحدة في الإعدادات ⚙. بيتحفظ على الجهاز ده بس.</div>'
+     +'<div class="row" style="margin-top:10px"><button class="btn" onclick="setM()">افتح الإعدادات ⚙</button></div></div>';
+  }
   var e=t.mine||{},cur=e.status||t.status;
   return '<div class="ed"><h4 style="margin:18px 0 4px">تعديلك</h4>'
    +'<div class="f"><label class="note">الحالة<select id="eSt">'+COLS.map(function(c){return '<option value="'+c[0]+'" '+(cur===c[0]?'selected':'')+'>'+c[1]+'</option>';}).join('')+'</select></label>'
@@ -943,6 +952,7 @@ function ovMerge(a,b){
 function ovNotes(){try{return JSON.parse(localStorage.getItem("ovNotes")||"{}")||{}}catch(e){return {}}}
 function setNote(id,txt){try{var m=ovNotes();if(txt)m[id]=txt;else delete m[id];localStorage.setItem("ovNotes",JSON.stringify(m))}catch(e){}}
 function getNote(id){try{return ovNotes()[id]||""}catch(e){return ""}}
+function noteGh(id,v){setNote(id,v);var m=document.getElementById("eMsg");if(m){m.textContent=v?"اتحفظت على الجهاز":"اتمسحت";m.style.color=""}}
 function applyOverlay(ov){
   if(!ov)return;
   (ov.newTasks||[]).forEach(function(n){
@@ -979,7 +989,7 @@ async function loadOverlay(){
 }
 function ghErrMsg(r){
   if(r.status===401)return "التوكن غلط أو انتهى. اعمل واحد جديد من إعدادات جيتهاب والصقه هنا.";
-  if(r.status===403)return "التوكن مش معاه صلاحية الكتابة. لازم Contents تكون Read and write على ريبو orabiart-board.";
+  if(r.status===403)return "التوكن مش معاه صلاحية كتابة على الريبو — اعمله من جديد بصلاحية repo، وخلي Contents: Read and write على orabiart-board.";
   if(r.status===404)return "مش لاقي الملف أو الريبو. اتأكد إن التوكن على ريبو orabiart-board ومعاه Contents: Read and write.";
   if(r.status===409||r.status===422)return "conflict";
   if(r.status>=500)return "جيتهاب مش مستجيب دلوقتي. جرّب تاني بعد شوية.";
@@ -1095,7 +1105,7 @@ async function setStatus(id,st){
   t.status=st;t.mine={status:st,at:at,note:(t.mine&&t.mine.note)||""};t.updated=fmtAt(at);
   closeM();render();toast("الحالة اتغيّرت — هتظهر على كل الأجهزة بعد شوية");
   try{await ghWrite("status",function(ov){ov.status[id]={status:st,at:at}})}
-  catch(e){t.status=prev;if(prevMine===undefined)delete t.mine;else t.mine=prevMine;render();
+  catch(e){t.status=prev;if(prevMine===undefined)delete t.mine;else t.mine=prevMine;render();toast("ما اتغيّرتش — التفاصيل في الرسالة");
     showM('<div class="row"><h3 class="sp" style="margin:0">مش اتحفظ</h3><button class="btn ghost sm" onclick="closeM()">إغلاق ✕</button></div><p class="note" style="margin-top:12px">'+esc(e.message)+'</p><div class="row" style="margin-top:14px"><button class="btn" onclick="closeM()">تمام</button></div>')}
 }
 /* ---------- end overlay layer ---------- */
