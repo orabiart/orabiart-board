@@ -4,7 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>الورشة — أوضة الوكلاء</title>
+<title>أوضة الوكلاء</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#FAF3E2">
+<meta name="apple-mobile-web-app-title" content="أوضة الوكلاء">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -165,8 +168,8 @@ footer.foot{margin-top:22px;font-size:11.5px;color:var(--mut);text-align:center}
 <div class="wrap">
   <header class="top">
     <div class="brand">
-      <h1>الورشة</h1>
-      <p>أوضة الوكلاء — اضغط على أي مكتب<span class="mob-only"> · اسحب الغرفة</span></p>
+      <h1>أوضة الوكلاء</h1>
+      <p>اضغط على أي مكتب تكتب له<span class="mob-only"> · اسحب الغرفة</span></p>
     </div>
     <div class="tabs" role="tablist">
       <button role="tab" id="tab-room" aria-selected="true" aria-controls="view-room">الغرفة</button>
@@ -191,7 +194,7 @@ footer.foot{margin-top:22px;font-size:11.5px;color:var(--mut);text-align:center}
 
   <section class="view" id="view-mtg">
     <div class="mtg-head">
-      <div class="note">اختار وكيلين أو أكتر، اكتب اللي عايزه، وهترجعلك ردودهم مرتبة واحد ورا التاني. <b>الردود بتتولد من موديل مجاني</b> على شخصية كل وكيل ودوره وشغله الحالي — مش من عملية شغالة جوه الوكيل نفسه. لو الموديل مش متاح، بيرجع رد محلي جاهز.</div>
+      <div class="note">اختار وكيلين أو أكتر، اكتب اللي عايزه، وهترجعلك ردودهم مرتبة واحد ورا التاني. <b>الردود بتتولد من موديل مجاني</b> على شخصية كل وكيل ودوره وشغله الحالي — مش من عملية شغالة جوه الوكيل نفسه. لو الموديل مش متاح، بيرجع رد محلي جاهز. <b>مفيش توكن ولا تسجيل</b> — الرسائل بتتحفظ على الجهاز ده.</div>
       <div class="chips" id="chips"></div>
     </div>
     <div class="thread" id="thread"><div class="empty">لسه مفيش رسايل. اختار مين تحب يشارك في الاجتماع واكتب أول رسالة.</div></div>
@@ -225,6 +228,7 @@ footer.foot{margin-top:22px;font-size:11.5px;color:var(--mut);text-align:center}
       <button class="btn" id="sheet-close">قفل</button>
       <span class="sstat" id="sheet-status"></span>
     </div>
+    <div class="note" style="margin-top:8px">التعليق بيتسجل في تبويب اجتماع على الجهاز ده — من غير توكن ولا تسجيل.</div>
     <div class="msg ag" id="sheet-reply" style="display:none"></div>
   </div>
 </div>
@@ -484,7 +488,7 @@ document.getElementById('sheet-send').onclick = async ()=>{
   const body = res ? res.text : REPLY[(id.charCodeAt(0))%REPLY.length](a);
   thread.push({from:id, text:body, src: res ? 'model' : 'local', ts:Date.now()});
   save(); renderThread();
-  st.textContent = res ? 'رد وصل — اتسجل في تبويب اجتماع' : 'الموديل مش متاح — رد محلي، واتسجل في تبويب اجتماع';
+  st.textContent = res ? 'رد وصل — اتسجل في تبويب اجتماع (من غير توكن)' : 'الموديل مش متاح — رد محلي، واتسجل في تبويب اجتماع (من غير توكن)';
   rp.textContent = body; rp.style.display = 'block';
 };
 document.getElementById('sheet-add').onclick = ()=>{
