@@ -214,6 +214,7 @@ footer.foot{margin-top:22px;font-size:11.5px;color:var(--mut);text-align:center}
   <dl class="kv">
     <dt>بيشتغل على إيه دلوقتي</dt><dd id="sheet-current">—</dd>
     <dt>ملاحظة</dt><dd id="sheet-note">—</dd>
+    <dt id="sheet-hours-dt" hidden>الساعات</dt><dd id="sheet-hours" hidden>—</dd>
     <dt>المشاريع</dt><dd id="sheet-proj">—</dd>
   </dl>
   <div class="sheetmsg">
@@ -232,7 +233,13 @@ footer.foot{margin-top:22px;font-size:11.5px;color:var(--mut);text-align:center}
 const DATA = {"generated_label": "٧ ديسمبر، ٧:١٩ م", "agents": {"khaled": {"name": "خالد", "role": "منصة الخط العربي وبرنامج كشيدة", "color": "#f3e08a", "live": true, "current": "بيبني نسخة الويندوز من كشيدة", "note": "شغّال على كشيدة وقلم"}, "mazen": {"name": "مازن", "role": "مِداد اليومي", "color": "#d9f26b", "live": true, "current": "خلص ٤٧ غلاف من ٤٨ وبيراجع الاتنين الباقيين", "note": "تحديث يومي: أداة + ملف + مقال + إلهام"}, "salma": {"name": "سلمى", "role": "منهج لاب وفيديوهات المناهج", "color": "#a58cf2", "live": true, "current": "يرفع درس منهج لاب اليومي على القناة", "note": "رفع يومي"}, "yasser": {"name": "ياسر", "role": "منصة موازي والتطبيق", "color": "#8fc5ff", "live": true, "current": "يكمّل تدقيق المنهج للسادس الابتدائي وتانية إعدادي، التاريخ أولاً", "note": "شغال"}, "hassan": {"name": "حسن", "role": "مراجعة المناهج", "color": "#ff9f8f", "live": true, "current": "يقارن أسماء الدروس بالكتاب المدرسي", "note": "مراجعة دورية"}, "noor": {"name": "نور", "role": "قناة نوني", "color": "#7fe0c0", "live": true, "current": "بيجهّز الحلقة الجديدة بخطة مدار لكل مشهد", "note": "نشر بدون مراجعة"}, "omar": {"name": "عمر", "role": "تنظيم الدرايف", "color": "#f3e08a", "live": true, "current": "يرتّب ملفات المشاريع على درايف الاستوديو", "note": "مجلد لكل مشروع"}, "huda": {"name": "هدى", "role": "أجيال والملفات التفاعلية", "color": "#a58cf2", "live": true, "current": "يجهّز ملفات أجيال التفاعلية", "note": "تعمل مع أجيال"}, "ramy": {"name": "رامي", "role": "المنتجات والمتجر", "color": "#8fc5ff", "live": true, "current": "يجهّز ملفات المنتجات الجديدة", "note": "المنتجات والمتجر"}, "laila": {"name": "ليلى", "role": "التسويق وصفحات orabiart", "color": "#ff9f8f", "live": true, "current": "ظبّط ملامح الهيرو بعد ملاحظتك على الشعر", "note": "شغّالة على هيرو orabiart"}, "bassam": {"name": "بسام", "role": "لوحة المهام", "color": "#d9f26b", "live": true, "current": "يحدّث هذه اللوحة كل نصف ساعة", "note": "المصدر: حالة الشغل الفعلية"}, "fatma": {"name": "فاطمة", "role": "المنهج الشخصي", "color": "#7fe0c0", "live": true, "current": "يجهّز مادة دراسة الليلة ٩ م", "note": "دراسة فقط، بدون مهام تنفيذ"}}, "projects": {"midad": {"name": "مِداد", "state": "٥٦ مورد · ٣٠ مقال · ٢٣ موكاب · ٤٧ غلاف من ٤٨ جاهزين للمعاينة", "owner": "مازن"}, "nooni": {"name": "نوني", "state": "١٥ فيديو عام · الحلقة الجديدة ٥٧ لقطة بخطة مدار", "owner": "نور"}, "manhag": {"name": "منهج موازي", "state": "الاختبارات التفاعلية لايف · مطلوب: خرائط ورسومات وأنشطة · العربي والدين بعد الخميس", "owner": "ياسر وسلمى وحسن"}, "qalam": {"name": "قلم — منصة الخط", "state": "٢٤٢ قطعة ديواني محسّنة · فهرس الحروف لسه", "owner": "خالد"}, "kasheeda": {"name": "كشيدة", "state": "البورت لـ Rust خلص · نسخة الويندوز بتتبني (محاولة ٦)", "owner": "خالد"}, "lama": {"name": "لمى", "state": "إصدار ٢.١٩ · النسخة التجارية مبنية وغير منشورة", "owner": "رامي"}, "lantern": {"name": "فانوس صغير", "state": "٥ ملفات طباعة جاهزة · الاسم لسه مؤقت", "owner": "رامي"}, "portfolio": {"name": "موقع orabiart", "state": "١٤ مشروع · الهيرو الثابت: الملامح اتظبطت بعد ملاحظتك · مستني رأيك", "owner": "ليلى"}, "income": {"name": "المنتجات", "state": "٧ منتجات جاهزة + كتاب · الإطلاق هو الخطوة الجاية", "owner": "رامي"}, "marketing": {"name": "التسويق والمحتوى", "state": "خطة ١٢ شهر v6 · كاروسيلات جاهزة · أول منشور ٧ ديسمبر ١٠ م", "owner": "ليلى"}, "video": {"name": "فيديو مراحل خلق الإنسان", "state": "v6 بجودة عالية · آيتان محتاجين قرارك", "owner": "سلمى"}, "book": {"name": "كتاب «من مصمم إلى مصمم هويات»", "state": "عربي v12 وإنجليزي v2 · مش متسجل للإطلاق", "owner": "رامي"}, "almowaten": {"name": "المواطن — ريبراند", "state": "v3 «الخيط الأحمر» مستني ملاحظاتك", "owner": "مازن"}, "ajyal": {"name": "أجيال", "state": "ملفات تفاعلية وصحة", "owner": "هدى"}, "org": {"name": "التنظيم", "state": "درايف بمجلد لكل مشروع + سجل ملفات", "owner": "عمر"}, "growth": {"name": "التطوير الشخصي", "state": "المادة الليلية متوقفة لحد السبت ١٢ ديسمبر", "owner": "فاطمة"}, "outreach": {"name": "التواصل مع المؤسسات", "state": "المؤسسات البريطانية اتكلمت · الأمريكية موقوفة", "owner": "رامي"}, "aqtar": {"name": "أقطار", "state": "مفتوح · لسه ما اتحددش مين عليه", "owner": ""}, "hub": {"name": "Orabiart Hub", "state": "مفتوح · لسه ما اتحددش مين عليه", "owner": ""}, "plugins": {"name": "بلاجنات", "state": "مفتوح · لسه ما اتحددش مين عليه", "owner": ""}, "kids": {"name": "قناة الأطفال", "state": "مفتوح · لسه ما اتحددش مين عليه", "owner": ""}, "bizapp": {"name": "تطبيق تجاري", "state": "مفتوح · لسه ما اتحددش مين عليه", "owner": ""}, "hakim": {"name": "حكيم — رحلة الأنبياء", "state": "خطة ١٣ صفحة جاهزة · مستني قرار الاسم والـ٧ قرارات", "owner": ""}, "workshop": {"name": "الورشة الافتراضية", "state": "أوضة isometric أول نسخة بتتبني · مستني سكرين شوت", "owner": ""}}};
 const EXTRA = {
   hakeem: {name:"حكيم", role:"تطبيق رحلة الأنبياء", color:"#e5a3c7", live:true,
-           current:"خطة ١٣ صفحة اتسلّمت النهاردة", note:"وكيل جديد — لسه مش مسجل في اللوحة"}
+           current:"خطة ١٣ صفحة اتسلّمت النهاردة", note:"وكيل جديد — لسه مش مسجل في اللوحة"},
+  zido: {name:"زيدو", role:"إنتاج أرت ألعاب عالم زيدو (مختبر المادة + ورشة الخط)", color:"#7CC242", live:true,
+         current:"مقارنة طرق التوليد خلصت — جاي العناصر",
+         note:"ساعات الشغل متسجلة في شيت الدرايف",
+         hours:"١٧ دقيقة في جلسة واحدة — ٧ ديسمبر، ٩:٢٣–٩:٤٠ م",
+         hoursShort:"١٧ دقيقة · جلسة واحدة",
+         hoursLink:"https://docs.google.com/spreadsheets/d/15Lknn2L-gXWZtZVmFZ6xRH3wNHmzlc1lsUlmShZRl2M/edit"}
 };
 const AGENTS = Object.assign({}, DATA.agents || {}, EXTRA);
 const ZONES = [
@@ -240,7 +247,7 @@ const ZONES = [
   {id:"content",    name:"المحتوى اليومي",  color:"#7fe0c0", ids:["mazen","noor","omar"],    cx:1300, cy:650},
   {id:"product",    name:"المنتجات والتصميم", color:"#a58cf2", ids:["khaled","huda","ramy"],  cx:360,  cy:650},
   {id:"marketing",  name:"التسويق واللوحة",  color:"#ff9f8f", ids:["laila","bassam","fatma"], cx:830,  cy:940},
-  {id:"apps",       name:"تطبيقات",          color:"#e5a3c7", ids:["hakeem"],                 cx:1420, cy:915, rw:300}
+  {id:"apps",       name:"تطبيقات",          color:"#e5a3c7", ids:["hakeem","zido"],          cx:1420, cy:915, rw:300}
 ];
 
 /* ---------- isometric helpers ---------- */
@@ -423,6 +430,7 @@ function renderCards(){
       <span class="top"><span class="av" style="background:${a.color||'#F3E9D2'}">${a.name.trim().charAt(0)}</span><span class="nm">${a.name}</span></span>
       <span class="rl">${a.role}</span>
       <span class="st"><span class="dot" style="background:${a.live?'#3FA65B':'#C9A227'}"></span>${a.live?'شغال دلوقتي':'خامل'}</span>
+      ${(a.hoursShort||a.hours)?`<span class="rl">⏱ ${a.hoursShort||a.hours}</span>`:''}
     </button>`).join("");
   el.querySelectorAll('[data-agent]').forEach(b=>b.addEventListener('click',()=>openSheet(b.dataset.agent)));
 }
@@ -442,6 +450,13 @@ function openSheet(id){
   document.getElementById('sheet-role').textContent = a.role;
   document.getElementById('sheet-current').textContent = a.current || "—";
   document.getElementById('sheet-note').textContent = a.note || "—";
+  const hdt = document.getElementById('sheet-hours-dt'), hdd = document.getElementById('sheet-hours');
+  if(a.hours){
+    hdt.hidden = false; hdd.hidden = false;
+    hdd.innerHTML = a.hoursLink
+      ? `<a href="${a.hoursLink}" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">${a.hours}</a>`
+      : a.hours;
+  } else { hdt.hidden = true; hdd.hidden = true; hdd.textContent = "—"; }
   const pr = projectsFor(a.name);
   document.getElementById('sheet-proj').textContent = pr.length ? pr.join(" · ") : "مفيش مشروع مرتبط باسمه في اللوحة";
   document.getElementById('sheet-add').textContent = selected.has(id) ? "شيله من الاجتماع" : "ضيفه لاجتماع";
