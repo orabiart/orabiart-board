@@ -211,7 +211,7 @@ b,.tag,.tchip,.ptag,.stg,.tx,.pt,.note,.hwait{unicode-bidi:isolate}
 </style>
 </head>
 <body>
-<script>/* canonical origin: the Cloudflare Pages app */if(/^orabiart\.github\.io$/.test(location.hostname)&&location.search.indexOf("stay=1")<0){location.replace("https://orabiart-work.pages.dev/"+location.search);}</script>
+<script>/* canonical origin: the Cloudflare Pages app. Never redirect when the page is already running as the installed app: a cross-origin jump leaves the manifest scope and Android/iOS then opens it in a browser instead of standalone. */var __installed=false;try{var __mq=function(q){return !!(window.matchMedia&&window.matchMedia(q).matches)};__installed=__mq("(display-mode: standalone)")||__mq("(display-mode: fullscreen)")||__mq("(display-mode: minimal-ui)")||navigator.standalone===true||(typeof document.referrer==="string"&&document.referrer.indexOf("android-app://")===0);}catch(e){__installed=false}if(!__installed&&/^orabiart\.github\.io$/.test(location.hostname)&&location.search.indexOf("stay=1")<0){location.replace("https://orabiart-work.pages.dev/"+location.search);}</script>
 <div class="top">
   <div class="logo">الورشة</div>
   <div class="nav" id="nav"></div>
