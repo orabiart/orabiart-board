@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#f8f5ef" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>DayFlow — خطّط ليومك بهدوء</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand"><span class="brand-mark">✦</span><span>dayflow</span></div>
+        <p class="eyebrow">مساحتك الهادئة</p>
+        <nav class="nav-list" aria-label="التنقل">
+          <button class="nav-item active" data-scroll="today"><span>◷</span> يومي</button>
+          <button class="nav-item" data-scroll="habits"><span>◇</span> عاداتي</button>
+          <button class="nav-item" data-scroll="reflection"><span>⌁</span> تأملات</button>
+        </nav>
+        <div class="sidebar-quote">« ليس عليك أن تنجز كل شيء، فقط ابدأ بما يهمك الآن. »</div>
+        <div class="sidebar-footer"><span class="status-dot"></span> يوم جديد، فرصة جديدة</div>
+      </aside>
+
+      <main class="main-content">
+        <header class="topbar">
+          <div>
+            <p class="greeting">أهلاً بك يا محمد</p>
+            <h1>مساحة ليومك <span>الجميل</span></h1>
+          </div>
+          <div class="topbar-actions">
+            <button class="icon-button" id="exportBtn" type="button" title="تصدير نسخة احتياطية" aria-label="تصدير نسخة احتياطية">⤓</button>
+            <button class="icon-button" id="todayBtn" type="button" title="العودة إلى اليوم">⌂</button>
+            <div class="avatar">م</div>
+          </div>
+        </header>
+
+        <div class="storage-alert" id="storageAlert" role="alert" hidden>
+          <span>تعذّر قراءة بياناتك المحفوظة، فبدأنا من جديد. النسخة القديمة اتحفظت على الجهاز زي ما هي.</span>
+          <button type="button" class="alert-close" id="alertClose" aria-label="إغلاق التنبيه">×</button>
+        </div>
+
+        <section class="date-strip" id="dateStrip" aria-label="اختيار اليوم"></section>
+
+        <section class="hero-card" id="today">
+          <div class="hero-copy">
+            <p class="mini-label">خطوتك الأولى لهذا اليوم</p>
+            <h2 id="dateTitle">صباح هادئ يبدأ بنية واضحة.</h2>
+            <p class="hero-subtitle">رتّب أولوياتك، واترك مساحة للأشياء التي تمنحك طاقة.</p>
+            <button class="primary-button" id="addTaskHero">+ أضف مهمة جديدة</button>
+          </div>
+          <div class="progress-ring" id="progressRing"><strong id="progressValue">0%</strong><span>منجز</span></div>
+          <div class="hero-sun">☼</div>
+        </section>
+
+        <div class="dashboard-grid">
+          <section class="panel tasks-panel">
+            <div class="panel-heading"><div><p class="mini-label">قائمة اليوم</p><h3>مهامي الصغيرة</h3></div><button class="text-button" id="addTaskBtn">+ إضافة</button></div>
+            <div class="task-groups" id="taskGroups"></div>
+          </section>
+
+          <section class="panel habits-panel" id="habits">
+            <div class="panel-heading"><div><p class="mini-label">استمرارية بسيطة</p><h3>عاداتي اليوم</h3></div><span class="count-badge" id="habitCount">0 / 4</span></div>
+            <div class="habit-list" id="habitList"></div>
+            <div class="habit-progress"><span id="habitProgressBar"></span></div>
+          </section>
+        </div>
+
+        <div class="lower-grid">
+          <section class="panel mood-panel">
+            <div class="panel-heading"><div><p class="mini-label">لحظة صدق</p><h3>كيف تشعر اليوم؟</h3></div></div>
+            <div class="moods" id="moods">
+              <button data-mood="سعيد"><span>☀️</span>سعيد</button><button data-mood="هادئ"><span>🌿</span>هادئ</button><button data-mood="متحمس"><span>✨</span>متحمس</button><button data-mood="متعب"><span>☁️</span>متعب</button>
+            </div>
+          </section>
+          <section class="panel note-panel" id="reflection">
+            <div class="panel-heading"><div><p class="mini-label">مساحة خاصة</p><h3>ملاحظة اليوم</h3></div><span class="save-hint">تُحفظ تلقائياً</span></div>
+            <textarea id="noteInput" placeholder="ما الشيء الجميل الذي حدث اليوم؟"></textarea>
+          </section>
+        </div>
+
+        <footer class="footer-note">صمّم يومك حول ما يجعلك تشعر بأنك حي <span>♥</span></footer>
+      </main>
+    </div>
+    <div class="toast" id="toast" role="status"></div>
+    <div class="modal-backdrop" id="modalBackdrop" hidden><form class="modal" id="taskForm"><button type="button" class="modal-close" id="closeModal">×</button><p class="mini-label">مهمة جديدة</p><h3>ما الذي تريد إنجازه؟</h3><input id="taskInput" required maxlength="80" placeholder="مثال: قراءة 20 صفحة" /><label>الفترة<select id="taskPeriod"><option value="صباحاً">صباحاً</option><option value="بعد الظهر">بعد الظهر</option><option value="مساءً">مساءً</option></select></label><button class="primary-button" type="submit">أضف إلى يومي</button></form></div>
+    <script src="app.js"></script>
+  </body>
+</html>
