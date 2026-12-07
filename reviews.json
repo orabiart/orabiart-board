@@ -797,8 +797,8 @@ function needsReview(t){return (t.review&&t.review.length||t.reviewMissing)&&isW
 function reviewBlock(t){
   var r=t.review||[];
   var items=r.map(function(a){
-    if(a.thumb)return '<a class="rv-img" href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()"><img src="'+esc(a.thumb)+'" alt="'+esc(a.label||"")+'" loading="lazy"><span class="note">'+esc(a.label||"افتح بالحجم الكامل")+'</span></a>';
-    return '<a class="out" style="font-size:14px;display:inline-block;margin:4px 0" href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗ '+esc(a.label||"افتح")+'</a>';
+    if(a.thumb)return '<span class="rv-img">'+'<img src="'+esc(a.thumb)+'" alt="'+esc(a.label||"معاينة")+'" loading="lazy"><span class="note">'+esc(a.label||"معاينة")+'</span></span>';
+    return a.url?'<a class="out" style="font-size:14px;display:inline-block;margin:4px 0" href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗ '+esc(a.label||"افتح")+'</a>':'<span class="note" style="display:inline-block;margin:4px 0">'+esc(a.label||"مرفق")+'</span>';
   }).join("");
   var miss=t.reviewMissing?'<div class="cm rev">لسه مفيش ملف للمراجعة: '+esc(t.reviewMissing)+'</div>':"";
   return '<div class="rv-wrap">'+(items?'<div class="rv-row">'+items+'</div>':"")+miss+'</div>';
