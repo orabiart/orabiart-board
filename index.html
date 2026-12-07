@@ -940,18 +940,22 @@ function ovMerge(a,b){
   Object.keys(map).forEach(function(k){if(k.slice(0,2)==="n:")out.newTasks.push(map[k]);else out.status[k.slice(2)]=map[k]});
   return out;
 }
+function ovNotes(){try{return JSON.parse(localStorage.getItem("ovNotes")||"{}")||{}}catch(e){return {}}}
+function setNote(id,txt){try{var m=ovNotes();if(txt)m[id]=txt;else delete m[id];localStorage.setItem("ovNotes",JSON.stringify(m))}catch(e){}}
+function getNote(id){try{return ovNotes()[id]||""}catch(e){return ""}}
 function applyOverlay(ov){
   if(!ov)return;
   (ov.newTasks||[]).forEach(function(n){
     if(!n||!n.id)return;
+    var nt=getNote(n.id);
     if(S.tasks[n.id]){
-      if(n.at)S.tasks[n.id].mine={note:n.note||"",at:n.at,status:n.status||""};
+      if(n.at)S.tasks[n.id].mine={note:nt,at:n.at,status:n.status||""};
       if(n.status)S.tasks[n.id].status=n.status;
       return;
     }
     S.tasks[n.id]={id:n.id,title:n.title||"مهمة",projectId:n.projectId||"",agentId:n.agentId||"",status:n.status||"todo",
       priority:"mid",updated:fmtAt(n.at),desc:"",subtasks:[],result:"",out:"",next:"",
-      comments:n.note?[{by:"أنت",at:fmtAt(n.at),text:n.note,type:"note"}]:[],mine:{note:n.note||"",at:n.at||"",status:n.status||""}};
+      comments:nt?[{by:"أنت",at:fmtAt(n.at),text:nt,type:"note"}]:[],mine:{note:nt,at:n.at||"",status:n.status||""}};
   });
   Object.keys(ov.status||{}).forEach(function(id){
     var e=ov.status[id]||{},t=S.tasks[id];if(!t)return;
@@ -1039,9 +1043,13 @@ async function saveTok(){
 }
 function clearTok(){try{localStorage.removeItem("ghToken");localStorage.removeItem("ovLocal")}catch(e){}setM();}
 function addCardFromOv(n){
+  var nt=getNote(n.id);
   S.tasks[n.id]={id:n.id,title:n.title||"مهمة",projectId:n.projectId||"",agentId:n.agentId||"",status:n.status||"todo",
     priority:"mid",updated:fmtAt(n.at),desc:"",subtasks:[],result:"",out:"",next:"",
-    comments:n.note?[{by:"أنت",at:fmtAt(n.at),text:n.note,type:"note"}]:[],mine:{note:n.note||"",at:n.at||"",status:n.status||""}};
+    comments:nt?[{by:"أنت",at:fmtAt(n.at),text:nt,type:"note"}]:[],mine:{note:nt,at:n.at||"",status:n.status||""}};
+}
+function newTaskPayload(id,title,projectId,agentId,at){
+  return {id:id,title:title,projectId:projectId,agentId:agentId,status:"todo",at:at};
 }
 function newTaskGh(){
   var po=Object.entries(S.projects).map(function(e){return '<option value="'+e[0]+'">'+esc(e[1].name)+'</option>'}).join("");
@@ -1050,18 +1058,21 @@ function newTaskGh(){
    +'<div class="ed"><label class="note">عنوان المهمة<input id="nT" placeholder="إيه المطلوب"></label>'
    +'<div class="f"><label class="note">المشروع<select id="nP">'+po+'</select></label>'
    +'<label class="note">الوكيل<select id="nA">'+ao+'</select></label></div>'
-   +'<textarea id="nNo" placeholder="تفاصيل أو ملاحظة (اختياري)"></textarea>'
+   +'<div class="note" style="margin:8px 0 2px;padding:8px 10px;background:var(--chip);border-radius:12px">اسم المهمة بيتنشر على البورد العام (زي باقي مهام البورد) — الملاحظات بتفضل على جهازك ومش بتتنشر.</div>'
+   +'<textarea id="nNo" placeholder="ملاحظة لنفسك (بتفضل على الجهاز)"></textarea>'
    +'<div class="row"><button class="btn" onclick="saveNewTaskGh()">أضف المهمة</button><span class="sp"></span><span id="nMsg" class="note" role="status"></span></div></div>');
 }
 async function saveNewTaskGh(){
   var g=function(i){return document.getElementById(i)},m=g("nMsg");
-  var n={id:"u-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),title:g("nT").value.trim(),projectId:g("nP").value,agentId:g("nA").value,status:"todo",note:g("nNo").value.trim(),at:new Date().toISOString()};
+  var note=g("nNo").value.trim();
+  var n=newTaskPayload("u-"+Date.now().toString(36)+Math.random().toString(36).slice(2,5),g("nT").value.trim(),g("nP").value,g("nA").value,new Date().toISOString());
   if(!n.title){if(m)m.textContent="اكتب عنوان المهمة";return}
   if(!ghTok()){needTok();return}
   if(m)m.textContent="بيتحفظ…";
+  setNote(n.id,note);
   addCardFromOv(n);closeM();render();toast("المهمة اتضافت — هتظهر على كل الأجهزة بعد شوية");
   try{await ghWrite("new task",function(ov){ov.newTasks.push(n)})}
-  catch(e){delete S.tasks[n.id];render();showM('<div class="row"><h3 class="sp" style="margin:0">مش اتحفظت</h3><button class="btn ghost sm" onclick="closeM()">إغلاق ✕</button></div><p class="note" style="margin-top:12px">'+esc(e.message)+'</p><div class="row" style="margin-top:14px"><button class="btn" onclick="closeM()">تمام</button></div>')}
+  catch(e){setNote(n.id,"");delete S.tasks[n.id];render();showM('<div class="row"><h3 class="sp" style="margin:0">مش اتحفظت</h3><button class="btn ghost sm" onclick="closeM()">إغلاق ✕</button></div><p class="note" style="margin-top:12px">'+esc(e.message)+'</p><div class="row" style="margin-top:14px"><button class="btn" onclick="closeM()">تمام</button></div>')}
 }
 var QST=[["todo","جديدة"],["doing","قيد التنفيذ"],["review","للمراجعة"],["done","مكتملة"]];
 function stChips(t){
