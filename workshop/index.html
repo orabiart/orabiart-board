@@ -49,6 +49,14 @@ header.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
   .stage{overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch}
   .stage-inner{min-width:700px}
 }
+.rotbtn{
+  position:absolute;top:10px;inset-inline-start:10px;z-index:5;
+  font:inherit;font-size:11.5px;font-weight:600;color:var(--ink);
+  background:var(--card);border:1px solid var(--line);border-radius:999px;
+  padding:6px 11px;cursor:pointer;box-shadow:0 2px 8px rgba(43,36,22,.1)
+}
+.rotbtn:hover{border-color:#d9c8a4}
+.stage-inner{touch-action:pan-y}
 .desk-hit{cursor:pointer}
 .desk-hit:focus{outline:none}
 .labels{position:absolute;inset:0;pointer-events:none}
@@ -115,7 +123,10 @@ header.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
 .btn:hover{border-color:#d9c8a4}
 .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .btn.primary:hover{opacity:.9}
-.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;align-items:center}
+.sheetmsg{margin-top:6px;border-top:1px solid var(--line);padding-top:14px}
+.sheetmsg textarea{width:100%;font:inherit;font-size:14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);padding:10px 12px;resize:none;outline:none;line-height:1.6}
+.sstat{font-size:12px;color:var(--mut)}
 
 /* meeting */
 .view{display:none}
@@ -165,6 +176,7 @@ footer.foot{margin-top:22px;font-size:11.5px;color:var(--mut);text-align:center}
 
   <section class="view on" id="view-room">
     <div class="stage" id="stage">
+      <button class="rotbtn" id="rotbtn" aria-label="دوران الكاميرا">↻ دوران</button>
       <div class="stage-inner">
         <div id="svgbox"></div>
         <div class="labels" id="labels"></div>
@@ -179,7 +191,7 @@ footer.foot{margin-top:22px;font-size:11.5px;color:var(--mut);text-align:center}
 
   <section class="view" id="view-mtg">
     <div class="mtg-head">
-      <div class="note">اختار وكيلين أو أكتر، اكتب اللي عايزه، وهترجعلك ردودهم مرتبة واحد ورا التاني. <b>الردود في النسخة دي تجريبية</b> — الجسر الحقيقي بين الصفحة والوكلاء لسه مش متوصل.</div>
+      <div class="note">اختار وكيلين أو أكتر، اكتب اللي عايزه، وهترجعلك ردودهم مرتبة واحد ورا التاني. <b>الردود بتتولد من موديل مجاني</b> على شخصية كل وكيل ودوره وشغله الحالي — مش من عملية شغالة جوه الوكيل نفسه. لو الموديل مش متاح، بيرجع رد محلي جاهز.</div>
       <div class="chips" id="chips"></div>
     </div>
     <div class="thread" id="thread"><div class="empty">لسه مفيش رسايل. اختار مين تحب يشارك في الاجتماع واكتب أول رسالة.</div></div>
@@ -204,25 +216,44 @@ footer.foot{margin-top:22px;font-size:11.5px;color:var(--mut);text-align:center}
     <dt>ملاحظة</dt><dd id="sheet-note">—</dd>
     <dt>المشاريع</dt><dd id="sheet-proj">—</dd>
   </dl>
-  <div class="row">
-    <button class="btn primary" id="sheet-add">ضيفه لاجتماع</button>
-    <button class="btn" id="sheet-close">قفل</button>
+  <div class="sheetmsg">
+    <textarea id="sheet-input" rows="2" placeholder="اكتب تعليق أو رسالة للوكيل ده..."></textarea>
+    <div class="row">
+      <button class="btn primary" id="sheet-send">ابعتله</button>
+      <button class="btn" id="sheet-add">ضيفه لاجتماع</button>
+      <button class="btn" id="sheet-close">قفل</button>
+      <span class="sstat" id="sheet-status"></span>
+    </div>
+    <div class="msg ag" id="sheet-reply" style="display:none"></div>
   </div>
 </div>
 
 <script>
 const DATA = {"generated_label": "٧ ديسمبر، ٦:١٩ م", "agents": {"khaled": {"name": "خالد", "role": "منصة الخط العربي وبرنامج كشيدة", "color": "#f3e08a", "live": true, "current": "بيبني نسخة الويندوز من كشيدة", "note": "شغّال على كشيدة وقلم"}, "mazen": {"name": "مازن", "role": "مِداد اليومي", "color": "#d9f26b", "live": true, "current": "خلص ٤٧ غلاف من ٤٨ وبيراجع الاتنين الباقيين", "note": "تحديث يومي: أداة + ملف + مقال + إلهام"}, "salma": {"name": "سلمى", "role": "منهج لاب وفيديوهات المناهج", "color": "#a58cf2", "live": true, "current": "يرفع درس منهج لاب اليومي على القناة", "note": "رفع يومي"}, "yasser": {"name": "ياسر", "role": "منصة موازي والتطبيق", "color": "#8fc5ff", "live": true, "current": "يكمّل تدقيق المنهج للسادس الابتدائي وتانية إعدادي، التاريخ أولاً", "note": "شغال"}, "hassan": {"name": "حسن", "role": "مراجعة المناهج", "color": "#ff9f8f", "live": true, "current": "يقارن أسماء الدروس بالكتاب المدرسي", "note": "مراجعة دورية"}, "noor": {"name": "نور", "role": "قناة نوني", "color": "#7fe0c0", "live": true, "current": "بيجهّز الحلقة الجديدة بخطة مدار لكل مشهد", "note": "نشر بدون مراجعة"}, "omar": {"name": "عمر", "role": "تنظيم الدرايف", "color": "#f3e08a", "live": true, "current": "يرتّب ملفات المشاريع على درايف الاستوديو", "note": "مجلد لكل مشروع"}, "huda": {"name": "هدى", "role": "أجيال والملفات التفاعلية", "color": "#a58cf2", "live": true, "current": "يجهّز ملفات أجيال التفاعلية", "note": "تعمل مع أجيال"}, "ramy": {"name": "رامي", "role": "المنتجات والمتجر", "color": "#8fc5ff", "live": true, "current": "يجهّز ملفات المنتجات الجديدة", "note": "المنتجات والمتجر"}, "laila": {"name": "ليلى", "role": "التسويق وصفحات orabiart", "color": "#ff9f8f", "live": true, "current": "ظبّط ملامح الهيرو بعد ملاحظتك على الشعر", "note": "شغّالة على هيرو orabiart"}, "bassam": {"name": "بسام", "role": "لوحة المهام", "color": "#d9f26b", "live": true, "current": "يحدّث هذه اللوحة كل نصف ساعة", "note": "المصدر: حالة الشغل الفعلية"}, "fatma": {"name": "فاطمة", "role": "المنهج الشخصي", "color": "#7fe0c0", "live": true, "current": "يجهّز مادة دراسة الليلة ٩ م", "note": "دراسة فقط، بدون مهام تنفيذ"}}, "projects": {"midad": {"name": "مِداد", "state": "٥٦ مورد · ٣٠ مقال · ٢٣ موكاب · ٤٧ غلاف من ٤٨ جاهزين للمعاينة", "owner": "مازن"}, "nooni": {"name": "نوني", "state": "١٥ فيديو عام · الحلقة الجديدة ٥٧ لقطة بخطة مدار", "owner": "نور"}, "manhag": {"name": "منهج موازي", "state": "الاختبارات التفاعلية لايف · مطلوب: خرائط ورسومات وأنشطة · العربي والدين بعد الخميس", "owner": "ياسر وسلمى وحسن"}, "qalam": {"name": "قلم — منصة الخط", "state": "٢٤٢ قطعة ديواني محسّنة · فهرس الحروف لسه", "owner": "خالد"}, "kasheeda": {"name": "كشيدة", "state": "البورت لـ Rust خلص · نسخة الويندوز بتتبني (محاولة ٦)", "owner": "خالد"}, "lama": {"name": "لمى", "state": "إصدار ٢.١٩ · النسخة التجارية مبنية وغير منشورة", "owner": "رامي"}, "lantern": {"name": "فانوس صغير", "state": "٥ ملفات طباعة جاهزة · الاسم لسه مؤقت", "owner": "رامي"}, "portfolio": {"name": "موقع orabiart", "state": "١٤ مشروع · الهيرو الثابت: الملامح اتظبطت بعد ملاحظتك · مستني رأيك", "owner": "ليلى"}, "income": {"name": "المنتجات", "state": "٧ منتجات جاهزة + كتاب · الإطلاق هو الخطوة الجاية", "owner": "رامي"}, "marketing": {"name": "التسويق والمحتوى", "state": "خطة ١٢ شهر v6 · كاروسيلات جاهزة · أول منشور ٧ ديسمبر ١٠ م", "owner": "ليلى"}, "video": {"name": "فيديو مراحل خلق الإنسان", "state": "v6 بجودة عالية · آيتان محتاجين قرارك", "owner": "سلمى"}, "book": {"name": "كتاب «من مصمم إلى مصمم هويات»", "state": "عربي v12 وإنجليزي v2 · مش متسجل للإطلاق", "owner": "رامي"}, "almowaten": {"name": "المواطن — ريبراند", "state": "v3 «الخيط الأحمر» مستني ملاحظاتك", "owner": "مازن"}, "ajyal": {"name": "أجيال", "state": "ملفات تفاعلية وصحة", "owner": "هدى"}, "org": {"name": "التنظيم", "state": "درايف بمجلد لكل مشروع + سجل ملفات", "owner": "عمر"}, "growth": {"name": "التطوير الشخصي", "state": "المادة الليلية متوقفة لحد السبت ١٢ ديسمبر", "owner": "فاطمة"}, "outreach": {"name": "التواصل مع المؤسسات", "state": "المؤسسات البريطانية اتكلمت · الأمريكية موقوفة", "owner": "رامي"}, "aqtar": {"name": "أقطار", "state": "مفتوح · لسه ما اتحددش مين عليه", "owner": ""}, "hub": {"name": "Orabiart Hub", "state": "مفتوح · لسه ما اتحددش مين عليه", "owner": ""}, "plugins": {"name": "بلاجنات", "state": "مفتوح · لسه ما اتحددش مين عليه", "owner": ""}, "kids": {"name": "قناة الأطفال", "state": "مفتوح · لسه ما اتحددش مين عليه", "owner": ""}, "bizapp": {"name": "تطبيق تجاري", "state": "مفتوح · لسه ما اتحددش مين عليه", "owner": ""}, "hakim": {"name": "حكيم — رحلة الأنبياء", "state": "خطة ١٣ صفحة جاهزة · مستني قرار الاسم والـ٧ قرارات", "owner": ""}}};
-const AGENTS = DATA.agents || {};
+const EXTRA = {
+  hakeem: {name:"حكيم", role:"تطبيق رحلة الأنبياء", color:"#e5a3c7", live:true,
+           current:"خطة ١٣ صفحة اتسلّمت النهاردة", note:"وكيل جديد — لسه مش مسجل في اللوحة"}
+};
+const AGENTS = Object.assign({}, DATA.agents || {}, EXTRA);
 const ZONES = [
   {id:"curriculum", name:"المناهج والمنصات", color:"#8fc5ff", ids:["yasser","salma","hassan"], cx:830, cy:215},
   {id:"content",    name:"المحتوى اليومي",  color:"#7fe0c0", ids:["mazen","noor","omar"],    cx:1300, cy:650},
   {id:"product",    name:"المنتجات والتصميم", color:"#a58cf2", ids:["khaled","huda","ramy"],  cx:360,  cy:650},
-  {id:"marketing",  name:"التسويق واللوحة",  color:"#ff9f8f", ids:["laila","bassam","fatma"], cx:830,  cy:940}
+  {id:"marketing",  name:"التسويق واللوحة",  color:"#ff9f8f", ids:["laila","bassam","fatma"], cx:830,  cy:940},
+  {id:"apps",       name:"تطبيقات",          color:"#e5a3c7", ids:["hakeem"],                 cx:1420, cy:915, rw:300}
 ];
 
 /* ---------- isometric helpers ---------- */
 const C = Math.cos(Math.PI/6), S = 0.5;
-const p = (x,y,z=0) => [ (x-y)*C, (x+y)*S - z ];
+let ROT = 0;                 // كاميرا: دوران حوالين محور رأسي
+const CAMX = 830, CAMY = 560;
+const clampRot = v => Math.max(-0.75, Math.min(0.75, v));
+function rotpt(x,y){
+  const ca = Math.cos(ROT), sa = Math.sin(ROT), dx = x-CAMX, dy = y-CAMY;
+  return [CAMX + dx*ca - dy*sa, CAMY + dx*sa + dy*ca];
+}
+const depth = (x,y) => { const r = rotpt(x,y); return r[0] + r[1]; };
+const p = (x,y,z=0) => { const r = rotpt(x,y); return [ (r[0]-r[1])*C, (r[0]+r[1])*S - z ]; };
 const pts = a => a.map(q => q[0].toFixed(1)+","+q[1].toFixed(1)).join(" ");
 const poly = (a, fill, extra="") => `<polygon points="${pts(a)}" fill="${fill}" ${extra}/>`;
 const line = (a,b,stroke,w=1,extra="") => `<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${stroke}" stroke-width="${w}" ${extra}/>`;
@@ -243,102 +274,102 @@ function shade(hex, f){
   return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1);
 }
 
-const circ = (cx,cy,r,z=0) => { const a=[]; for(let i=0;i<28;i++){ const t=i/28*Math.PI*2; a.push(p(cx+r*Math.cos(t), cy+r*Math.sin(t), z)); } return a; };
 let TABLE_MARK = null;
+const circ = (cx,cy,r,z=0) => { const a=[]; for(let i=0;i<28;i++){ const t=i/28*Math.PI*2; a.push(p(cx+r*Math.cos(t), cy+r*Math.sin(t), z)); } return a; };
+
 function buildRoom(){
-  let out = "";
+  let base = "";
   // back wall
-  out += poly([p(0,0,0),p(FLOOR_W,0,0),p(FLOOR_W,0,WALL_H),p(0,0,WALL_H)], "var(--wall)");
-  out += poly([p(0,0,WALL_H),p(FLOOR_W,0,WALL_H),p(FLOOR_W,0,WALL_H-26),p(0,0,WALL_H-26)], "var(--wall2)");
+  base += poly([p(0,0,0),p(FLOOR_W,0,0),p(FLOOR_W,0,WALL_H),p(0,0,WALL_H)], "var(--wall)");
+  base += poly([p(0,0,WALL_H),p(FLOOR_W,0,WALL_H),p(FLOOR_W,0,WALL_H-26),p(0,0,WALL_H-26)], "var(--wall2)");
   for(let i=0;i<5;i++){
     const x0 = 170 + i*290, x1 = x0+180, z0 = 110, z1 = 265;
-    out += poly([p(x0,0,z0),p(x1,0,z0),p(x1,0,z1),p(x0,0,z1)], "#BFD9E8", 'stroke="var(--wall2)" stroke-width="6"');
-    out += poly([p(x0,0,z1-10),p(x1,0,z1-10),p(x1,0,z1),p(x0,0,z1)], "#DCEAF3");
-    out += line(p(x0+(x1-x0)/2,0,z0), p(x0+(x1-x0)/2,0,z1), "var(--wall2)", 5);
+    base += poly([p(x0,0,z0),p(x1,0,z0),p(x1,0,z1),p(x0,0,z1)], "#BFD9E8", 'stroke="var(--wall2)" stroke-width="6"');
+    base += poly([p(x0,0,z1-10),p(x1,0,z1-10),p(x1,0,z1),p(x0,0,z1)], "#DCEAF3");
+    base += line(p(x0+(x1-x0)/2,0,z0), p(x0+(x1-x0)/2,0,z1), "var(--wall2)", 5);
   }
   // floor
-  out += poly([p(0,0),p(FLOOR_W,0),p(FLOOR_W,FLOOR_D),p(0,FLOOR_D)], "var(--wood)");
-  for(let x=170;x<FLOOR_W;x+=170) out += line(p(x,0), p(x,FLOOR_D), "var(--wood2)", 1.6, 'opacity=".5"');
-  for(let y=150;y<FLOOR_D;y+=150) out += line(p(0,y), p(FLOOR_W,y), "var(--wood2)", 1.2, 'opacity=".3"');
-
-  // bookshelf on the back wall
-  out += box(70,0,250,44,0,200, "#C8A97E", "#A98A5F", "#94764F");
-  for(let k=1;k<=3;k++){
-    const z=k*62;
-    out += poly([p(70,44,z),p(250,44,z),p(250,44,z-8),p(70,44,z-8)], "#8A6E49");
-  }
+  base += poly([p(0,0),p(FLOOR_W,0),p(FLOOR_W,FLOOR_D),p(0,FLOOR_D)], "var(--wood)");
+  for(let x=170;x<FLOOR_W;x+=170) base += line(p(x,0), p(x,FLOOR_D), "var(--wood2)", 1.6, 'opacity=".5"');
+  for(let y=150;y<FLOOR_D;y+=150) base += line(p(0,y), p(FLOOR_W,y), "var(--wood2)", 1.2, 'opacity=".3"');
 
   // rugs
   ZONES.forEach(z=>{
-    const w=640, d=240;
-    out += poly([p(z.cx-w/2,z.cy-d/2),p(z.cx+w/2,z.cy-d/2),p(z.cx+w/2,z.cy+d/2),p(z.cx-w/2,z.cy+d/2)], shade(z.color,.8), 'opacity=".55"');
-    out += poly([p(z.cx-w/2+16,z.cy-d/2+16),p(z.cx+w/2-16,z.cy-d/2+16),p(z.cx+w/2-16,z.cy+d/2-16),p(z.cx-w/2+16,z.cy+d/2-16)], "none", `stroke="${shade(z.color,.62)}" stroke-width="3" opacity=".8"`);
+    const w = z.rw || 640, d = 240;
+    base += poly([p(z.cx-w/2,z.cy-d/2),p(z.cx+w/2,z.cy-d/2),p(z.cx+w/2,z.cy+d/2),p(z.cx-w/2,z.cy+d/2)], shade(z.color,.8), 'opacity=".55"');
+    base += poly([p(z.cx-w/2+16,z.cy-d/2+16),p(z.cx+w/2-16,z.cy-d/2+16),p(z.cx+w/2-16,z.cy+d/2-16),p(z.cx-w/2+16,z.cy+d/2-16)], "none", `stroke="${shade(z.color,.62)}" stroke-width="3" opacity=".8"`);
   });
+
+  const items = [];
+
+  // bookshelf
+  let sh = box(70,0,250,44,0,200, "#C8A97E", "#A98A5F", "#94764F");
+  for(let k=1;k<=3;k++){ const z=k*62; sh += poly([p(70,44,z),p(250,44,z),p(250,44,z-8),p(70,44,z-8)], "#8A6E49"); }
+  items.push({d: depth(160,22), s: sh});
 
   // plants
   [[130,975],[1560,150],[120,420],[1620,930]].forEach(([px,py])=>{
-    out += box(px-22,py-22,px+22,py+22,0,44, "#B9714C", "#A15E3D", "#8C5033");
+    let s = box(px-22,py-22,px+22,py+22,0,44, "#B9714C", "#A15E3D", "#8C5033");
     const [gx,gy] = p(px,py,44);
-    out += `<circle cx="${gx}" cy="${gy-26}" r="30" fill="#5E8C4A"/>`;
-    out += `<circle cx="${gx-20}" cy="${gy-6}" r="19" fill="#6E9C57"/>`;
-    out += `<circle cx="${gx+18}" cy="${gy-10}" r="17" fill="#4E7B3D"/>`;
+    s += `<circle cx="${gx}" cy="${gy-26}" r="30" fill="#5E8C4A"/>`;
+    s += `<circle cx="${gx-20}" cy="${gy-6}" r="19" fill="#6E9C57"/>`;
+    s += `<circle cx="${gx+18}" cy="${gy-10}" r="17" fill="#4E7B3D"/>`;
+    items.push({d: depth(px,py), s});
   });
 
-  // meeting table in the middle
+  // meeting table
   const TCX=830, TCY=575, TR=95;
-  out += poly(circ(TCX,TCY,TR,0), "#B9905F");
-  out += poly(circ(TCX,TCY,TR,44), "#E4C79A");
-  out += poly(circ(TCX,TCY,TR*0.55,44), "#F0DCB8");
+  let tb = poly(circ(TCX,TCY,TR,0), "#B9905F") + poly(circ(TCX,TCY,TR,44), "#E4C79A") + poly(circ(TCX,TCY,TR*0.55,44), "#F0DCB8");
   for(let i=0;i<6;i++){
     const t=i/6*Math.PI*2, cx2=TCX+Math.cos(t)*(TR+42), cy2=TCY+Math.sin(t)*(TR+42);
-    out += box(cx2-16, cy2-16, cx2+16, cy2+16, 0, 26, "#9C8B6E", "#8A7A5F", "#75674F");
-    out += box(cx2-16, cy2-16, cx2+16, cy2-12, 26, 46, "#9C8B6E", "#8A7A5F", "#75674F");
+    tb += box(cx2-16, cy2-16, cx2+16, cy2+16, 0, 26, "#9C8B6E", "#8A7A5F", "#75674F");
+    tb += box(cx2-16, cy2-16, cx2+16, cy2-12, 26, 46, "#9C8B6E", "#8A7A5F", "#75674F");
   }
-  out += `<polygon class="desk-hit" id="table-hit" tabindex="0" role="button" aria-label="طاولة الاجتماع" points="${pts(circ(TCX,TCY,TR+58,30))}" fill="transparent"/>`;
+  tb += `<polygon class="desk-hit" id="table-hit" tabindex="0" role="button" aria-label="طاولة الاجتماع" points="${pts(circ(TCX,TCY,TR+58,30))}" fill="transparent"/>`;
+  items.push({d: depth(TCX,TCY), s: tb});
   TABLE_MARK = {x:TCX, y:TCY, z:TR+40};
 
   // desks
-  const SPOTS = [[-175,0],[0,0],[175,0]];
+  const SPOTS3 = [[-175,0],[0,0],[175,0]];
+  const SPOTS1 = [[0,0]];
   const desks = [];
-  ZONES.forEach(z=>z.ids.forEach((id,i)=>{
-    if(!AGENTS[id]) return;
-    const [dx,dy] = SPOTS[i] || SPOTS[0];
-    desks.push({id, zone:z, x: z.cx+dx, y: z.cy+dy, i});
-  }));
-  desks.sort((a,b)=>(a.x+a.y)-(b.x+b.y));
+  ZONES.forEach(z=>{
+    const spots = z.ids.length === 1 ? SPOTS1 : SPOTS3;
+    z.ids.forEach((id,i)=>{
+      if(!AGENTS[id]) return;
+      const [dx,dy] = spots[i] || spots[0];
+      desks.push({id, zone:z, x: z.cx+dx, y: z.cy+dy, i});
+    });
+  });
 
   let marks = [];
   desks.forEach(d=>{
     const a = AGENTS[d.id], col = a.color || d.zone.color;
     const x0=d.x-58, x1=d.x+58, y0=d.y-40, y1=d.y+40, h=42;
-    out += `<polygon points="${pts(circ(d.x, d.y-20, 82, 1))}" fill="#000" opacity=".06"/>`;
-    // chair behind the person
-    out += box(d.x-19, d.y-112, d.x+19, d.y-82, 0, 34, "#9C8B6E", "#8A7A5F", "#75674F");
-    out += box(d.x-19, d.y-112, d.x+19, d.y-107, 34, 56, "#9C8B6E", "#8A7A5F", "#75674F");
-    // person, back to camera, facing the wall
+    let s = `<polygon points="${pts(circ(d.x, d.y-20, 82, 1))}" fill="#000" opacity=".06"/>`;
+    s += box(d.x-19, d.y-112, d.x+19, d.y-82, 0, 34, "#9C8B6E", "#8A7A5F", "#75674F");
+    s += box(d.x-19, d.y-112, d.x+19, d.y-107, 34, 56, "#9C8B6E", "#8A7A5F", "#75674F");
     const [hx,hy] = p(d.x, d.y-58, h+26);
-    out += `<ellipse cx="${hx}" cy="${hy+8}" rx="18" ry="17" fill="${col}"/>`;
-    out += `<rect x="${hx-18}" y="${hy+12}" width="36" height="9" rx="4" fill="${shade(col,.78)}"/>`;
-    out += `<circle cx="${hx}" cy="${hy-18}" r="14" fill="#E8C39A"/>`;
-    out += `<circle cx="${hx}" cy="${hy-21}" r="13.5" fill="#33281C"/>`;
-    // desk legs + top slab
-    out += box(x0+7,y0+7,x0+15,y0+15,0,h-8,"#C9B492","#B9A582","#AC9877");
-    out += box(x1-15,y0+7,x1-7,y0+15,0,h-8,"#C9B492","#B9A582","#AC9877");
-    out += box(x0+7,y1-15,x0+15,y1-7,0,h-8,"#C9B492","#B9A582","#AC9877");
-    out += box(x1-15,y1-15,x1-7,y1-7,0,h-8,"#C9B492","#B9A582","#AC9877");
-    out += box(x0,y0,x1,y1,h-8,h, "#FDF6E7", "#D8C7A6", "#C9B492");
-    // monitor on the far edge
-    out += box(d.x-24, d.y-34, d.x+24, d.y-25, h, h+33, "#4A443A", "#3C372E", "#332F27");
-    out += poly([p(d.x-24,d.y-25,h+33),p(d.x+24,d.y-25,h+33),p(d.x+24,d.y-25,h+8),p(d.x-24,d.y-25,h+8)], "#3C372E");
-    out += poly([p(d.x-3,d.y-30,h),p(d.x+3,d.y-30,h),p(d.x+3,d.y-30,h+4),p(d.x-3,d.y-30,h+4)], "#6C6455");
-    // keyboard
-    out += box(d.x-16, d.y-14, d.x+16, d.y-4, h, h+3, "#EDE6D6", "#CFC6B3", "#BDB49F");
-    // hit area
-    out += `<polygon class="desk-hit" data-agent="${d.id}" tabindex="0" role="button" aria-label="مكتب ${a.name}" points="${pts([p(x0-10,y0-40,h+78),p(x1+10,y0-40,h+78),p(x1+10,y1+10,h+78),p(x0-10,y1+10,h+78)])}" fill="transparent"/>`;
+    s += `<ellipse cx="${hx}" cy="${hy+8}" rx="18" ry="17" fill="${col}"/>`;
+    s += `<rect x="${hx-18}" y="${hy+12}" width="36" height="9" rx="4" fill="${shade(col,.78)}"/>`;
+    s += `<circle cx="${hx}" cy="${hy-18}" r="14" fill="#E8C39A"/>`;
+    s += `<circle cx="${hx}" cy="${hy-21}" r="13.5" fill="#33281C"/>`;
+    s += box(x0+7,y0+7,x0+15,y0+15,0,h-8,"#C9B492","#B9A582","#AC9877");
+    s += box(x1-15,y0+7,x1-7,y0+15,0,h-8,"#C9B492","#B9A582","#AC9877");
+    s += box(x0+7,y1-15,x0+15,y1-7,0,h-8,"#C9B492","#B9A582","#AC9877");
+    s += box(x1-15,y1-15,x1-7,y1-7,0,h-8,"#C9B492","#B9A582","#AC9877");
+    s += box(x0,y0,x1,y1,h-8,h, "#FDF6E7", "#D8C7A6", "#C9B492");
+    s += box(d.x-24, d.y-34, d.x+24, d.y-25, h, h+33, "#4A443A", "#3C372E", "#332F27");
+    s += poly([p(d.x-24,d.y-25,h+33),p(d.x+24,d.y-25,h+33),p(d.x+24,d.y-25,h+8),p(d.x-24,d.y-25,h+8)], "#3C372E");
+    s += poly([p(d.x-3,d.y-30,h),p(d.x+3,d.y-30,h),p(d.x+3,d.y-30,h+4),p(d.x-3,d.y-30,h+4)], "#6C6455");
+    s += box(d.x-16, d.y-14, d.x+16, d.y-4, h, h+3, "#EDE6D6", "#CFC6B3", "#BDB49F");
+    s += `<polygon class="desk-hit" data-agent="${d.id}" tabindex="0" role="button" aria-label="مكتب ${a.name}" points="${pts([p(x0-10,y0-40,h+78),p(x1+10,y0-40,h+78),p(x1+10,y1+10,h+78),p(x0-10,y1+10,h+78)])}" fill="transparent"/>`;
+    items.push({d: depth(d.x, d.y), s});
     marks.push({id:d.id, x:d.x, y:d.y, off:[58, 168, 58][d.i] || 58});
   });
 
-  return {svg:out, marks};
+  items.sort((a,b)=>a.d-b.d);
+  return {svg: base + items.map(i=>i.s).join(""), marks};
 }
 
 /* ---------- render ---------- */
@@ -414,11 +445,33 @@ function openSheet(id){
   const pr = projectsFor(a.name);
   document.getElementById('sheet-proj').textContent = pr.length ? pr.join(" · ") : "مفيش مشروع مرتبط باسمه في اللوحة";
   document.getElementById('sheet-add').textContent = selected.has(id) ? "شيله من الاجتماع" : "ضيفه لاجتماع";
+  const si = document.getElementById('sheet-input'); si.value = '';
+  document.getElementById('sheet-status').textContent = '';
+  const sr = document.getElementById('sheet-reply'); sr.style.display = 'none'; sr.textContent = '';
   sheet.classList.add('on'); backdrop.classList.add('on');
 }
 function closeSheet(){ sheet.classList.remove('on'); backdrop.classList.remove('on'); }
 document.getElementById('sheet-close').onclick = closeSheet;
 backdrop.onclick = closeSheet;
+document.getElementById('sheet-send').onclick = async ()=>{
+  const id = sheetAgent; if(!id) return;
+  const inp = document.getElementById('sheet-input');
+  const text = inp.value.trim(); if(!text) return;
+  const st = document.getElementById('sheet-status');
+  const rp = document.getElementById('sheet-reply');
+  thread.push({from:'me', to:[id], text, ts:Date.now()});
+  save(); renderThread();
+  inp.value = ''; st.textContent = 'بيبعت للوكيل…';
+  rp.style.display = 'none';
+  let res = null;
+  try{ res = await askModel(id, text); }catch(e){ res = null; }
+  const a = AGENTS[id];
+  const body = res ? res.text : REPLY[(id.charCodeAt(0))%REPLY.length](a);
+  thread.push({from:id, text:body, src: res ? 'model' : 'local', ts:Date.now()});
+  save(); renderThread();
+  st.textContent = res ? 'رد وصل — اتسجل في تبويب اجتماع' : 'الموديل مش متاح — رد محلي، واتسجل في تبويب اجتماع';
+  rp.textContent = body; rp.style.display = 'block';
+};
 document.getElementById('sheet-add').onclick = ()=>{
   if(!sheetAgent) return;
   toggleAgent(sheetAgent); closeSheet(); showView('mtg');
@@ -427,13 +480,13 @@ document.getElementById('sheet-add').onclick = ()=>{
 /* ---------- meeting ---------- */
 const selected = new Set();
 let thread = [];
-try{ const s = JSON.parse(localStorage.getItem('workshop-thread-v1')||'null'); if(s) thread = s; }catch(e){}
-try{ const s = JSON.parse(localStorage.getItem('workshop-selected-v1')||'null'); if(s) s.forEach(x=>{ if(AGENTS[x]) selected.add(x); }); }catch(e){}
+try{ const s = JSON.parse(localStorage.getItem('workshop-thread-v2')||'null'); if(s) thread = s; }catch(e){}
+try{ const s = JSON.parse(localStorage.getItem('workshop-selected-v2')||'null'); if(s) s.forEach(x=>{ if(AGENTS[x]) selected.add(x); }); }catch(e){}
 
 function save(){
   try{
-    localStorage.setItem('workshop-thread-v1', JSON.stringify(thread));
-    localStorage.setItem('workshop-selected-v1', JSON.stringify([...selected]));
+    localStorage.setItem('workshop-thread-v2', JSON.stringify(thread));
+    localStorage.setItem('workshop-selected-v2', JSON.stringify([...selected]));
   }catch(e){}
 }
 function toggleAgent(id){
@@ -445,6 +498,8 @@ function renderChips(){
     `<button class="chip" data-chip="${id}" aria-pressed="${selected.has(id)}"><span class="dot" style="background:${a.color||'#ccc'}"></span>${a.name}</button>`).join("");
   document.querySelectorAll('[data-chip]').forEach(b=>b.onclick=()=>toggleAgent(b.dataset.chip));
 }
+const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
 function renderThread(){
   const el = document.getElementById('thread');
   if(!thread.length){ el.innerHTML = '<div class="empty">لسه مفيش رسايل. اختار مين تحب يشارك في الاجتماع واكتب أول رسالة.</div>'; return; }
@@ -453,27 +508,49 @@ function renderThread(){
       return `<div class="msg me"><span class="who">أنت${m.to.length?' · لـ '+m.to.map(id=>AGENTS[id]?AGENTS[id].name:id).join('، '):''}</span>${esc(m.text)}</div>`;
     }
     const a = AGENTS[m.from] || {name:m.from, color:'#ccc'};
-    return `<div class="msg ag"><span class="who"><span class="dot" style="background:${a.color||'#ccc'}"></span>${a.name} <span class="tag-mock">رد تجريبي</span></span>${esc(m.text)}</div>`;
+    const tag = m.src === 'model' ? 'رد من الموديل' : (m.src === 'pending' ? 'بيبعت…' : 'رد محلي');
+    return `<div class="msg ag"><span class="who"><span class="dot" style="background:${a.color||'#ccc'}"></span>${a.name} <span class="tag-mock">${tag}</span></span>${esc(m.text)}</div>`;
   }).join("");
 }
-const esc = s => String(s).replace(/[&<>"]/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 
 const REPLY = [
   a => `استلمت. أنا حاليًا ${a.current||'شغال على مهامي'}. هبدأ في اللي طلبته بعد ما أخلّص اللي في إيدي وأرجعلك بالتفاصيل.`,
   a => `تمام. عندي دلوقتي: ${a.current||'—'}. أقدر أبدأ على طول لو الأولوية دي أهم، قولّي بس.`,
   a => `وصلني. هحطها جنب شغلي على ${a.role}. تقديري إني أرجعلك بنتيجة أولية قبل آخر اليوم.`
 ];
-function mockReplies(){
-  const ids = [...selected];
-  ids.forEach((id,i)=>{
-    const a = AGENTS[id]; if(!a) return;
-    const tpl = REPLY[(id.charCodeAt(0)+i)%REPLY.length];
-    setTimeout(()=>{
-      thread.push({from:id, text:tpl(a), ts:Date.now()});
-      save(); renderThread();
-    }, 500 + i*450);
-  });
+
+const MODEL_URL = 'https://text.pollinations.ai/';
+function persona(a){
+  return `انت ${a.name}، ${a.role}، في ورشة فريق محمد عرابي (مصمم ومخرج فني مصري). `
+    + `شغلك الحالي: ${a.current || 'مهامي اليومية'}. ${a.note ? 'ملاحظة: '+a.note+'. ' : ''}`
+    + `رد على رسالة محمد بصيغة أول شخص، بالمصري، في ٢-٤ سطور، من غير مقدمات ولا عناوين ولا إيموجي كتير. `
+    + `متوعدش بحاجة مش في نطاق شغلك.`;
 }
+async function askModel(id, text){
+  const a = AGENTS[id];
+  const prompt = persona(a) + `\n\nرسالة محمد: ${text}\n\nردّك:`;
+  const ctl = new AbortController();
+  const timer = setTimeout(()=>ctl.abort(), 30000);
+  try{
+    const r = await fetch(MODEL_URL + encodeURIComponent(prompt) + '?model=openai&temperature=0.7', {signal: ctl.signal});
+    if(!r.ok) throw new Error('http '+r.status);
+    const t = (await r.text()).trim();
+    if(!t) throw new Error('empty');
+    return {text: t, src: 'model'};
+  } finally { clearTimeout(timer); }
+}
+
+async function askAgent(id, text, idx){
+  const a = AGENTS[id]; if(!a) return;
+  const slot = {from:id, text:'…', src:'pending', ts:Date.now()};
+  thread.push(slot); save(); renderThread();
+  let res = null;
+  try{ res = await askModel(id, text); }catch(e){ res = null; }
+  slot.text = res ? res.text : REPLY[(id.charCodeAt(0)+idx)%REPLY.length](a);
+  slot.src = res ? 'model' : 'local';
+  save(); renderThread();
+}
+
 function updateSend(){
   document.getElementById('send').disabled = !(selected.size && document.getElementById('input').value.trim());
 }
@@ -483,10 +560,38 @@ document.getElementById('input').addEventListener('input', e=>{
 document.getElementById('send').onclick = ()=>{
   const input = document.getElementById('input');
   const text = input.value.trim(); if(!text || !selected.size) return;
-  thread.push({from:'me', to:[...selected], text, ts:Date.now()});
+  const ids = [...selected];
+  thread.push({from:'me', to:ids, text, ts:Date.now()});
   input.value=''; input.style.height='auto';
-  save(); renderThread(); mockReplies(); updateSend();
+  save(); renderThread(); updateSend();
+  ids.forEach((id,i)=>setTimeout(()=>askAgent(id, text, i), 250*i));
 };
+
+/* ---------- camera ---------- */
+let raf = 0;
+function scheduleRender(){ if(raf) return; raf = requestAnimationFrame(()=>{ raf = 0; renderRoom(); }); }
+(function camera(){
+  const stage = document.getElementById('stage');
+  const canScroll = ()=> stage.scrollWidth > stage.clientWidth + 4;
+  let dragging = false, lastX = 0;
+  stage.addEventListener('pointerdown', e=>{
+    if(e.pointerType !== 'mouse' && canScroll()) return;
+    dragging = true; lastX = e.clientX;
+    try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+  });
+  stage.addEventListener('pointermove', e=>{
+    if(!dragging) return;
+    const dx = e.clientX - lastX; lastX = e.clientX;
+    if(!dx) return;
+    ROT = clampRot(ROT + dx * 0.006);
+    scheduleRender();
+  });
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>stage.addEventListener(ev, ()=>{ dragging = false; }));
+  const btn = document.getElementById('rotbtn');
+  const STEPS = [0, 0.45, -0.45, 0.75, -0.75];
+  let si = 0;
+  btn.onclick = ()=>{ si = (si+1) % STEPS.length; ROT = STEPS[si]; scheduleRender(); };
+})();
 
 /* ---------- views ---------- */
 function showView(v){
@@ -513,8 +618,8 @@ document.getElementById('tab-mtg').onclick = ()=>showView('mtg');
   setTimeout(run, 300);
 })();
 renderLegend(); renderCards(); renderRoom(); renderChips(); updateSend();
-fetch('../data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
-  if(d && d.agents && Object.keys(d.agents).length){ Object.assign(AGENTS, d.agents); renderLegend(); renderCards(); renderRoom(); }
+fetch('data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+  if(d && d.agents && Object.keys(d.agents).length){ Object.assign(AGENTS, d.agents, EXTRA); renderLegend(); renderCards(); renderRoom(); }
 }).catch(()=>{});
 </script>
 </body>
