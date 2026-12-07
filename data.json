@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-07T19:19:31+02:00",
- "generated_label": "٧ ديسمبر، ٧:١٩ م",
+ "generated_at": "2026-12-07T20:20:28+02:00",
+ "generated_label": "٧ ديسمبر، ٨:٢٠ م",
  "agents": {
   "khaled": {
    "name": "خالد",
@@ -2736,6 +2736,33 @@
    "comments": [],
    "tool": "Instinct",
    "toolId": "instinct"
+  },
+  "t70": {
+   "title": "تجربة Wan 2.7 على مشهد نوني",
+   "projectId": "nooni",
+   "agentId": "noor",
+   "status": "doing",
+   "priority": "mid",
+   "updated": "اليوم ٨:٠٥ م",
+   "subtasks": [
+    {
+     "t": "مشهد تجريبي من صورة مفتاحية",
+     "d": false
+    },
+    {
+     "t": "مقارنة النتيجة بالخط الحالي",
+     "d": false
+    },
+    {
+     "t": "قرار الخط اللي نكمل بيه",
+     "d": false
+    }
+   ],
+   "result": "محمد قال «انت اشتغل بيه وجربه». التجربة: توليد فيديو من صورة مفتاحية على Wan 2.7 على مشهد من نوني، ومقارنة النتيجة بخط الإنتاج الحالي.",
+   "comments": [],
+   "tool": "Wan 2.7",
+   "toolId": "wan",
+   "next": "مشهد تجريبي من صورة مفتاحية"
   }
  },
  "today": [
@@ -3226,6 +3253,14 @@
    "acct": "—",
    "status": "idle",
    "where": "—"
+  },
+  {
+   "id": "wan",
+   "name": "Wan 2.7",
+   "role": "توليد فيديو من صورة",
+   "acct": "—",
+   "status": "live",
+   "where": "نوني"
   }
  ]
 }
