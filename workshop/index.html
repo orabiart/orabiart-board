@@ -573,24 +573,34 @@ function scheduleRender(){ if(raf) return; raf = requestAnimationFrame(()=>{ raf
 (function camera(){
   const stage = document.getElementById('stage');
   const canScroll = ()=> stage.scrollWidth > stage.clientWidth + 4;
-  let dragging = false, lastX = 0;
+  let armed = false, dragging = false, suppress = false, lastX = 0;
   stage.addEventListener('pointerdown', e=>{
     if(e.pointerType !== 'mouse' && canScroll()) return;
-    dragging = true; lastX = e.clientX;
-    try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+    armed = true; dragging = false; lastX = e.clientX;
   });
   stage.addEventListener('pointermove', e=>{
-    if(!dragging) return;
-    const dx = e.clientX - lastX; lastX = e.clientX;
-    if(!dx) return;
+    if(!armed) return;
+    const dx = e.clientX - lastX;
+    if(!dragging){
+      if(Math.abs(dx) < 6) return;
+      dragging = true;
+      try{ stage.setPointerCapture(e.pointerId); }catch(err){}
+    }
+    lastX = e.clientX;
     ROT = clampRot(ROT + dx * 0.006);
     scheduleRender();
   });
-  ['pointerup','pointercancel','pointerleave'].forEach(ev=>stage.addEventListener(ev, ()=>{ dragging = false; }));
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>stage.addEventListener(ev, ()=>{
+    if(dragging) suppress = true;
+    armed = false; dragging = false;
+  }));
+  stage.addEventListener('click', e=>{
+    if(suppress){ suppress = false; e.stopPropagation(); e.preventDefault(); }
+  }, true);
   const btn = document.getElementById('rotbtn');
   const STEPS = [0, 0.45, -0.45, 0.75, -0.75];
   let si = 0;
-  btn.onclick = ()=>{ si = (si+1) % STEPS.length; ROT = STEPS[si]; scheduleRender(); };
+  btn.onclick = (e)=>{ e.stopPropagation(); si = (si+1) % STEPS.length; ROT = STEPS[si]; scheduleRender(); };
 })();
 
 /* ---------- views ---------- */
