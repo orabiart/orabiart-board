@@ -219,6 +219,7 @@ function refreshToday() {
   today = now;
   if (wasOnToday) selectedDate = new Date(now);
   renderAll();
+  boardLoad();
 }
 
 function exportBackup() {
@@ -285,4 +286,142 @@ document.addEventListener('visibilitychange', () => {
 window.addEventListener('focus', refreshToday);
 setInterval(refreshToday, 60 * 1000);
 
+
+/* ===== مهام البورد — قراءة فقط من data.json ===== */
+const BOARD_CACHE_KEY = 'dayflow-board';
+const BOARD_URLS = ['../data.json', 'data.json'];
+const BOARD_PRIORITY = { high: 0, mid: 1, low: 2 };
+
+function boardReadCache() {
+  try {
+    const raw = localStorage.getItem(BOARD_CACHE_KEY);
+    if (!raw) return null;
+    const obj = JSON.parse(raw);
+    return obj && Array.isArray(obj.groups) ? obj : null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function boardWriteCache(state) {
+  try {
+    localStorage.setItem(BOARD_CACHE_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+/* بنختار النهاردة بس: اللي مستني رأيه، واللي شغال عليه، والمتأخر */
+function boardSelect(payload) {
+  const tasks = payload && payload.tasks && typeof payload.tasks === 'object' ? payload.tasks : {};
+  const projects = (payload && payload.projects) || {};
+  const isToday = (v) => typeof v === 'string' && v.trim().indexOf('اليوم') === 0;
+  const rows = [];
+  Object.keys(tasks).forEach((id) => {
+    const t = tasks[id] || {};
+    if (!t || t.status === 'done') return;
+    const proj = projects[t.projectId];
+    rows.push({
+      id,
+      title: String(t.title || '').trim(),
+      project: proj && proj.name ? proj.name : '',
+      status: t.status || '',
+      priority: t.priority || 'mid',
+      updated: t.updated || '',
+      review: !!t.review,
+      stale: !isToday(t.updated),
+    });
+  });
+  const rank = (r) => (BOARD_PRIORITY[r.priority] === undefined ? 1 : BOARD_PRIORITY[r.priority]);
+  const byRank = (a, b) => rank(a) - rank(b);
+  const isReview = (r) => r.review || r.status === 'review' || r.status === 'revision';
+  const review = rows.filter(isReview).sort(byRank);
+  const doing = rows.filter((r) => !isReview(r) && r.status === 'doing').sort(byRank);
+  const late = rows.filter((r) => !isReview(r) && r.status === 'todo' && (r.stale || r.priority === 'high')).sort(byRank);
+  const groups = [];
+  if (review.length) groups.push({ key: 'review', label: 'مستني رأيك', items: review.slice(0, 3), total: review.length });
+  if (doing.length) groups.push({ key: 'doing', label: 'شغال دلوقتي', items: doing.slice(0, 2), total: doing.length });
+  if (late.length) groups.push({ key: 'late', label: 'متأخرة ومستحقة', items: late.slice(0, 2), total: late.length });
+  return { groups, open: rows.length, generated: (payload && payload.generated_label) || '', savedAt: dayKey(new Date()) };
+}
+
+function boardRender(state, mode) {
+  const wrap = $('#boardGroups');
+  const chip = $('#boardStatus');
+  const rest = $('#boardRest');
+  if (!wrap || !chip) return;
+  const groups = state && Array.isArray(state.groups) ? state.groups : [];
+  if (!groups.length) {
+    chip.textContent = mode === 'offline' ? 'مش متاح' : 'مفيش حاجة';
+    chip.dataset.state = mode === 'offline' ? 'stale' : 'live';
+    wrap.innerHTML =
+      '<p class="board-empty">' +
+      (mode === 'offline'
+        ? 'مش قادر أوصل للبورد ومفيش نسخة محفوظة بعد. <button type="button" class="board-retry" id="boardRetry">جرّب تاني</button>'
+        : 'مفيش حاجة مستنية منك على البورد النهاردة.') +
+      '</p>';
+    if (rest) rest.textContent = '';
+    return;
+  }
+  chip.textContent = mode === 'live' ? 'محدّث' : 'آخر نسخة';
+  chip.dataset.state = mode === 'live' ? 'live' : 'stale';
+  wrap.innerHTML = groups
+    .map(
+      (g) => `<div class="board-group">
+        <p class="board-group-title">${g.label}${g.total > g.items.length ? ' · ' + g.items.length + ' من ' + g.total : ''}</p>
+        ${g.items
+          .map(
+            (r) => `<div class="board-row" data-state="${g.key}">
+          <span class="board-dot"></span>
+          <div class="board-copy">
+            <span class="board-title">${escapeHTML(r.title)}</span>
+            <span class="board-meta">${escapeHTML(r.project)}${r.updated ? ' · ' + escapeHTML(r.updated) : ''}</span>
+          </div>
+        </div>`
+          )
+          .join('')}
+      </div>`
+    )
+    .join('');
+  if (rest) {
+    const shown = groups.reduce((n, g) => n + g.items.length, 0);
+    const hidden = Math.max(0, (state.open || 0) - shown);
+    rest.textContent = hidden ? `و${hidden} مهمة تانية على البورد` : '';
+  }
+}
+
+let boardLoading = false;
+async function boardLoad() {
+  if (boardLoading) return;
+  boardLoading = true;
+  const cached = boardReadCache();
+  if (cached) boardRender(cached, 'cache');
+  let payload = null;
+  for (const url of BOARD_URLS) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 6000);
+      const res = await fetch(url + '?d=' + dayKey(new Date()), { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (!res.ok) continue;
+      payload = await res.json();
+      break;
+    } catch (e) {
+      /* جرّب المسار اللي بعده، ولو كلهم فشلوا نكمل بآخر نسخة */
+    }
+  }
+  boardLoading = false;
+  if (!payload) {
+    if (!cached) boardRender(null, 'offline');
+    return;
+  }
+  const state = boardSelect(payload);
+  boardWriteCache(state);
+  boardRender(state, 'live');
+}
+
+document.addEventListener('click', (ev) => {
+  const retry = ev.target && ev.target.closest ? ev.target.closest('#boardRetry') : null;
+  if (retry) boardLoad();
+});
+
 renderAll();
+boardLoad();
