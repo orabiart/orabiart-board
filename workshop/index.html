@@ -513,7 +513,7 @@ document.getElementById('tab-mtg').onclick = ()=>showView('mtg');
   setTimeout(run, 300);
 })();
 renderLegend(); renderCards(); renderRoom(); renderChips(); updateSend();
-fetch('/data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
+fetch('../data.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{
   if(d && d.agents && Object.keys(d.agents).length){ Object.assign(AGENTS, d.agents); renderLegend(); renderCards(); renderRoom(); }
 }).catch(()=>{});
 </script>
