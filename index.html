@@ -741,7 +741,7 @@ function renderTask(){
   showM(`<div class="row"><h3 class="sp" style="margin:0">${esc(t.title)}</h3><button class="btn ghost sm" onclick="closeM()">إغلاق ✕</button></div>
   <div class="row" style="margin:14px 0;flex-wrap:wrap"><span class="tag">${ST[t.status]}</span>${t.priority?`<span class="tag">أولوية ${PRI[t.priority]||esc(t.priority)}</span>`:""}<span class="tag">${esc(pname||"بدون مشروع")}</span>${t.unlinked?' <span class="tag" style="border-style:dashed;opacity:.7">مش مربوط بتودو</span>':""}<span class="tag">${esc(a?.name||"غير مُسندة")}${a?.role?" · "+esc(a.role):""}</span></div>
   ${stChips(t)}
-  ${t.mine&&t.mine.note?`<div class="ask" style="margin-top:12px"><b>ملاحظة${t.mine.noteBy?" · "+esc(t.mine.noteBy):""}</b><div style="margin-top:6px">${esc(t.mine.note)}</div>${t.mine.noteAt?`<div class="note" style="margin-top:6px">${esc(fmtAt(t.mine.noteAt))}</div>`:""}</div>`:""}
+  ${t.mine&&t.mine.note?`<div class="ask" style="margin-top:12px"><b>${t.mine.noteBy?("ملاحظة · "+esc(t.mine.noteBy)):"مسودة على الجهاز"}</b><div style="margin-top:6px">${esc(t.mine.note)}</div>${t.mine.noteAt?`<div class="note" style="margin-top:6px">${esc(fmtAt(t.mine.noteAt))}</div>`:""}</div>`:""}
   ${waiting?`<div class="ask"><b>مستني قرارك</b><div class="note">${esc(t.waiting||t.ask||"المهمة واقفة على موافقتك أو ملاحظاتك.")}</div></div>`:""}
   ${(t.review&&t.review.length||t.reviewMissing)?`<h4 style="margin:18px 0 6px">للمراجعة</h4>${reviewBlock(t)}${needsReview(t)?`<div class="ed"><textarea id="vNo" placeholder="سبب الرفض أو ملاحظة (اختياري عند الموافقة)"></textarea><div class="row"><button class="btn" onclick="verdict('${t.id||open}',true)">موافق ✓</button><button class="btn ghost" onclick="verdict('${t.id||open}',false)">مش موافق ✗</button><span class="sp"></span><span id="vMsg" class="note"></span></div></div>`:(decided(t)?`<div class="note">قرارك اتسجل ${esc(fmtAt(t.mine.at))}</div>`:"")}`:""}
   ${sec("المهمة",t.desc?`<div>${esc(t.desc)}</div>`:"")}
@@ -853,7 +853,7 @@ function reviewList(){
     return '<div class="item" onclick="openTask(\''+i+'\')"><div class="row">'+(a?'<img class="rv-th" src="'+esc(a.thumb)+'" alt="">':'')+'<div class="sp"><b>'+esc(t.title)+'</b><div class="note">'+esc(proj(t.projectId)?.name||"")+' · '+esc(t.waiting||t.ask||"")+'</div>'+(t.reviewMissing&&!(t.review&&t.review.length)?'<div class="note" style="color:#c0392b">ناقص: '+esc(t.reviewMissing)+'</div>':'')+'</div><span class="tag">افتح الكارت ←</span></div></div>';}).join("")+'</div></section>';
 }
 function notePanel(t){
-  var mm=t.mine||{},pub=mm.note||"",whn=mm.noteAt?fmtAt(mm.noteAt):"",draft=getNote(t.id)||"",val=draft||pub;
+  var mm=t.mine||{},pub=(mm.noteBy&&mm.note)?mm.note:"",whn=mm.noteAt?fmtAt(mm.noteAt):"",draft=getNote(t.id)||"",val=draft||pub;
   return '<div class="ed" style="margin-top:16px"><h4 style="margin:0 0 6px">ملاحظتك</h4>'
    +'<div class="note">'+(pub?'فيه ملاحظة منشورة على البورد بتظهر من أي جهاز. ':'')+'المسودة بتفضل على الجهاز ده لحد ما تضغط «انشر على البورد» — مش بتتنشر لوحدها.</div>'
    +'<textarea id="eNt" placeholder="اكتب ملاحظتك" style="margin-top:8px">'+esc(val)+'</textarea>'
