@@ -1184,9 +1184,9 @@ async function setStatus(id,st){
   if(!ghTok()){needTok();return}
   if(t.status===st){closeM();return}
   var prev=t.status,prevMine=t.mine,at=new Date().toISOString();
-  t.status=st;t.mine={status:st,at:at,note:(t.mine&&t.mine.note)||""};t.updated=fmtAt(at);
+  t.status=st;t.mine={status:st,at:at,note:(t.mine&&t.mine.note)||"",noteAt:(t.mine&&t.mine.noteAt)||"",noteBy:(t.mine&&t.mine.noteBy)||""};t.updated=fmtAt(at);
   closeM();render();toast("الحالة اتغيّرت — هتظهر على كل الأجهزة بعد شوية");
-  try{await ghWrite("status",function(ov){ov.status[id]={status:st,at:at}})}
+  try{await ghWrite("status",function(ov){var c=ov.status[id]||{};c.status=st;c.at=at;ov.status[id]=c})}
   catch(e){t.status=prev;if(prevMine===undefined)delete t.mine;else t.mine=prevMine;render();toast("ما اتغيّرتش — التفاصيل في الرسالة");
     showM('<div class="row"><h3 class="sp" style="margin:0">مش اتحفظ</h3><button class="btn ghost sm" onclick="closeM()">إغلاق ✕</button></div><p class="note" style="margin-top:12px">'+esc(e.message)+'</p><div class="row" style="margin-top:14px"><button class="btn" onclick="closeM()">تمام</button></div>')}
 }
