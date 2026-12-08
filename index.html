@@ -853,13 +853,16 @@ function reviewList(){
     return '<div class="item" onclick="openTask(\''+i+'\')"><div class="row">'+(a?'<img class="rv-th" src="'+esc(a.thumb)+'" alt="">':'')+'<div class="sp"><b>'+esc(t.title)+'</b><div class="note">'+esc(proj(t.projectId)?.name||"")+' · '+esc(t.waiting||t.ask||"")+'</div>'+(t.reviewMissing&&!(t.review&&t.review.length)?'<div class="note" style="color:#c0392b">ناقص: '+esc(t.reviewMissing)+'</div>':'')+'</div><span class="tag">افتح الكارت ←</span></div></div>';}).join("")+'</div></section>';
 }
 function notePanel(t){
-  var mm=t.mine||{},haz=mm.note||"",whn=mm.noteAt?fmtAt(mm.noteAt):"";
+  var mm=t.mine||{},pub=mm.note||"",whn=mm.noteAt?fmtAt(mm.noteAt):"",draft=getNote(t.id)||"",val=draft||pub;
   return '<div class="ed" style="margin-top:16px"><h4 style="margin:0 0 6px">ملاحظتك</h4>'
-   +'<div class="note">الملاحظة بتتحفظ على الجهاز ده بس — مش بتتنشر على البورد ومش بتظهر على أجهزة تانية.</div>'
-   +'<textarea id="eNt" placeholder="اكتب ملاحظتك" style="margin-top:8px">'+esc(haz)+'</textarea>'
-   +'<div class="row" style="margin-top:8px"><button class="btn" onclick="noteGhSave(\''+t.id+'\')">حفظ الملاحظة</button>'
-   +(haz?'<button class="btn ghost sm" onclick="noteGhSave(\''+t.id+'\',1)">امسح</button>':'')+"\n"
-   +'<span class="sp"></span><span id="eMsg" class="note" role="status">'+esc(haz?('محفوظة'+(whn?' · '+whn:'')):'')+'</span></div></div>';
+   +'<div class="note">'+(pub?'فيه ملاحظة منشورة على البورد بتظهر من أي جهاز. ':'')+'المسودة بتفضل على الجهاز ده لحد ما تضغط «انشر على البورد» — مش بتتنشر لوحدها.</div>'
+   +'<textarea id="eNt" placeholder="اكتب ملاحظتك" style="margin-top:8px">'+esc(val)+'</textarea>'
+   +'<div class="row" style="margin-top:8px">'
+   +'<button class="btn" onclick="publishNote(\''+t.id+'\')">انشر على البورد</button>'
+   +'<button class="btn ghost sm" onclick="noteGhSave(\''+t.id+'\')">حفظ على الجهاز</button>'
+   +((draft||pub)?'<button class="btn ghost sm" onclick="noteGhSave(\''+t.id+'\',1)">امسح</button>':'')+"\n"
+   +(pub?'<button class="btn ghost sm" onclick="unpublishNote(\''+t.id+'\')">امسح المنشورة</button>':'')+"\n"
+   +'<span class="sp"></span><span id="eMsg" class="note" role="status">'+esc(pub?('منشورة'+(whn?' · '+whn:'')):(draft?'مسودة على الجهاز ده':''))+'</span></div></div>';
 }
 function editPanel(t){
   if(!TK){
@@ -903,19 +906,59 @@ function noteGhSave(id,del){
   var el=document.getElementById("eNt"),m=document.getElementById("eMsg");
   var txt=del?"":(el?el.value.trim():"");
   setNote(id,txt);
-  t.mine=Object.assign({},t.mine);
-  if(txt){t.mine.note=txt;t.mine.noteAt=getNoteAt(id);t.mine.noteBy="محمد";}
-  else{delete t.mine.note;delete t.mine.noteAt;delete t.mine.noteBy;}
-  if(m){m.textContent=txt?"اتحفظت على الجهاز ده بس":"اتمسحت";m.style.color="";m.style.fontWeight=""}
+  if(!txt){t.mine=Object.assign({},t.mine);delete t.mine.note;delete t.mine.noteAt;delete t.mine.noteBy;}
+  if(m){m.textContent=txt?"مسودة على الجهاز ده — مش منشورة":"اتمسحت";m.style.color="";m.style.fontWeight=""}
   renderTask();render();
 }
+/* ينشر الملاحظة اللي في الخانة على البورد — بضغطة منه، ومش بينشر أي مسودة قديمة. */
+async function publishNote(id){
+  var t=S.tasks[id];if(!t)return;
+  var el=document.getElementById("eNt"),m=document.getElementById("eMsg");
+  var txt=el?el.value.trim():"";
+  if(!txt){if(m){m.textContent="اكتب الملاحظة الأول";m.style.color="";m.style.fontWeight=""}return}
+  if(!ghTok()){needTok();return}
+  var at=new Date().toISOString();
+  if(m){m.textContent="بيتنشر…";m.style.color="";m.style.fontWeight=""}
+  try{
+    await ghWrite("note",function(ov){
+      var cur=ov.status[id]||{status:t.status,at:at};
+      cur.status=cur.status||t.status;cur.at=at;
+      cur.note=txt;cur.noteAt=at;cur.noteBy="محمد";
+      ov.status[id]=cur;
+    });
+    setNote(id,"");
+    t.mine=Object.assign({},t.mine,{note:txt,noteAt:at,noteBy:"محمد"});
+    if(m){m.textContent="اتنشرت — هتظهر من أي جهاز";m.style.color="";m.style.fontWeight=""}
+    renderTask();render();
+  }catch(e){if(m){m.textContent=e.message;m.style.color="#c0392b";m.style.fontWeight="700"}}
+}
+async function unpublishNote(id){
+  var t=S.tasks[id];if(!t)return;
+  var m=document.getElementById("eMsg");
+  if(!ghTok()){needTok();return}
+  var at=new Date().toISOString();
+  if(m){m.textContent="بيتمسح…";m.style.color="";m.style.fontWeight=""}
+  try{
+    await ghWrite("note delete",function(ov){
+      var cur=ov.status[id]||{status:t.status,at:at};
+      cur.status=cur.status||t.status;cur.at=at;
+      delete cur.note;delete cur.noteAt;delete cur.noteBy;
+      ov.status[id]=cur;
+    });
+    t.mine=Object.assign({},t.mine);delete t.mine.note;delete t.mine.noteAt;delete t.mine.noteBy;
+    if(m){m.textContent="المنشورة اتمسحت";m.style.color="";m.style.fontWeight=""}
+    renderTask();render();
+  }catch(e){if(m){m.textContent=e.message;m.style.color="#c0392b";m.style.fontWeight="700"}}
+}
 /* الملاحظات محلية بالكامل: بتتحفظ على الجهاز ده بس، ومبتتكتبش في user-overlay.json العام. */
+/* المسودة المحلية بتظهر على الكارت، لكنها مبتغطييش ملاحظة منشورة على البورد. */
 function hydrateNotes(){
   try{
     var m=ovNotes(),a=ovNoteAt();
     Object.keys(m).forEach(function(id){
       var t=S.tasks[id];if(!t||!m[id])return;
-      t.mine=Object.assign({},t.mine,{note:m[id],noteAt:a[id]||"",noteBy:"محمد"});
+      if(t.mine&&t.mine.note)return;
+      t.mine=Object.assign({},t.mine,{note:m[id],noteAt:a[id]||"",noteBy:"",draft:true});
     });
   }catch(e){}
 }
@@ -1003,7 +1046,7 @@ function applyOverlay(ov){
   Object.keys(ov.status||{}).forEach(function(id){
     var e=ov.status[id]||{},t=S.tasks[id];if(!t)return;
     if(e.status)t.status=e.status;
-    t.mine={status:e.status||"",at:e.at||"",note:(t.mine&&t.mine.note)||""};
+    t.mine={status:e.status||"",at:e.at||"",note:e.note||((t.mine&&t.mine.note)||""),noteAt:e.noteAt||"",noteBy:e.noteBy||""};
     if(e.at)t.updated=fmtAt(e.at);
   });
   hydrateNotes();
