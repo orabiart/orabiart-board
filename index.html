@@ -1010,10 +1010,15 @@ function applyOverlay(ov){
 }
 async function fetchOverlay(){
   var c=ghCfg();
-  var urls=["user-overlay.json","https://raw.githubusercontent.com/"+c.owner+"/"+c.repo+"/"+c.branch+"/"+c.path];
-  for(var i=0;i<urls.length;i++){
-    try{var r=await fetch(urls[i]+"?v="+Date.now(),{cache:"no-store"});if(!r.ok)continue;var j=await r.json();if(j&&typeof j==="object")return j}catch(e){}
-  }
+  /* الـoverlay بيتقري من GitHub API بس — raw.githubusercontent متخزّن على CDN وبيتأخر دقيقة-دقيقتين بعد أي كتابة، فالقراءة منه كانت ممكن توري حالة قديمة. */
+  try{
+    var h={"Accept":"application/vnd.github+json"},tk=ghTok();if(tk)h["Authorization"]="Bearer "+tk;
+    var r=await fetch("https://api.github.com/repos/"+c.owner+"/"+c.repo+"/contents/"+c.path+"?ref="+c.branch,{headers:h,cache:"no-store"});
+    if(r.status===404)return null;
+    if(r.ok){var j=await r.json(),p=null;try{p=JSON.parse(b64u8(j.content||""))}catch(e){}if(p&&typeof p==="object")return p;}
+  }catch(e){}
+  /* لو الـAPI مش متاح (شبكة/حد المعدل): آخر نسخة معروفة على الجهاز */
+  try{var loc=JSON.parse(localStorage.getItem("ovLocal")||"null");if(loc&&typeof loc==="object")return loc}catch(e){}
   return null;
 }
 async function loadOverlay(){
