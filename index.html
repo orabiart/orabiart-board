@@ -248,7 +248,6 @@ async function load(force){
     S.agents=d.agents||{};S.projects=d.projects||{};S.tasks=d.tasks||{};S.team=d.team||[];S.today=d.today||[];S.events=d.events||[];
     await loadOverlay();
     await mergeEdits();
-    try{await migrateNotes();}catch(e){}
     D={today:d.today||[],decisions:d.decisions||[],generated_label:d.generated_label||"—"};
     loaded=true;lastLoad=Date.now();render();
     try{var w=0;Object.keys(S.tasks).forEach(function(k){var t=S.tasks[k];if(t.status==='review'||t.status==='revision')w++});setBadge(w);}catch(e){}
@@ -853,20 +852,22 @@ function reviewList(){
   return h+'<div class="list" style="margin-top:10px">'+ids.map(function(i){var t=S.tasks[i];var a=(t.review||[]).filter(function(x){return x.thumb})[0];
     return '<div class="item" onclick="openTask(\''+i+'\')"><div class="row">'+(a?'<img class="rv-th" src="'+esc(a.thumb)+'" alt="">':'')+'<div class="sp"><b>'+esc(t.title)+'</b><div class="note">'+esc(proj(t.projectId)?.name||"")+' · '+esc(t.waiting||t.ask||"")+'</div>'+(t.reviewMissing&&!(t.review&&t.review.length)?'<div class="note" style="color:#c0392b">ناقص: '+esc(t.reviewMissing)+'</div>':'')+'</div><span class="tag">افتح الكارت ←</span></div></div>';}).join("")+'</div></section>';
 }
+function notePanel(t){
+  var mm=t.mine||{},haz=mm.note||"",whn=mm.noteAt?fmtAt(mm.noteAt):"";
+  return '<div class="ed" style="margin-top:16px"><h4 style="margin:0 0 6px">ملاحظتك</h4>'
+   +'<div class="note">الملاحظة بتتحفظ على الجهاز ده بس — مش بتتنشر على البورد ومش بتظهر على أجهزة تانية.</div>'
+   +'<textarea id="eNt" placeholder="اكتب ملاحظتك" style="margin-top:8px">'+esc(haz)+'</textarea>'
+   +'<div class="row" style="margin-top:8px"><button class="btn" onclick="noteGhSave(\''+t.id+'\')">حفظ الملاحظة</button>'
+   +(haz?'<button class="btn ghost sm" onclick="noteGhSave(\''+t.id+'\',1)">امسح</button>':'')+"\n"
+   +'<span class="sp"></span><span id="eMsg" class="note" role="status">'+esc(haz?('محفوظة'+(whn?' · '+whn:'')):'')+'</span></div></div>';
+}
 function editPanel(t){
   if(!TK){
-    if(ghTok()){
-      var mm=t.mine||{},haz=mm.note||"",whn=mm.noteAt?fmtAt(mm.noteAt):"";
-      return '<div class="ed" style="margin-top:16px"><h4 style="margin:0 0 6px">ملاحظتك</h4>'
-       +'<div class="note">التوكن متسجل على الجهاز ده ✓ — الملاحظة بتتنشر على البورد باسمك ووقتها، وبتظهر من أي جهاز.</div>'
-       +'<textarea id="eNt" placeholder="اكتب ملاحظتك" style="margin-top:8px">'+esc(haz)+'</textarea>'
-       +'<div class="row" style="margin-top:8px"><button class="btn" onclick="noteGhSave(\''+t.id+'\')">حفظ الملاحظة</button>'
-       +(haz?'<button class="btn ghost sm" onclick="noteGhSave(\''+t.id+'\',1)">امسح</button>':'')+"\n"
-       +'<span class="sp"></span><span id="eMsg" class="note" role="status">'+esc(haz?('محفوظة'+(mm.noteBy?' · '+mm.noteBy:'')+(whn?' · '+whn:'')):'')+'</span></div></div>';
-    }
+    if(ghTok()){ return notePanel(t); }
     return '<div class="ask" style="margin-top:16px"><b>محتاج توكن GitHub الأول</b>'
-     +'<div class="note">عشان تكتب تعليق أو تغيّر حالة أو تضيف مهمة، الصق توكن GitHub مرة واحدة في الإعدادات ⚙. بيتحفظ على الجهاز ده بس.</div>'
-     +'<div class="row" style="margin-top:10px"><button class="btn" onclick="setM()">افتح الإعدادات ⚙</button></div></div>';
+     +'<div class="note">عشان تغيّر حالة أو تضيف مهمة، الصق توكن GitHub مرة واحدة في الإعدادات ⚙. بيتحفظ على الجهاز ده بس.</div>'
+     +'<div class="row" style="margin-top:10px"><button class="btn" onclick="setM()">افتح الإعدادات ⚙</button></div></div>'
+     + notePanel(t);
   }
   var e=t.mine||{},cur=e.status||t.status;
   return '<div class="ed"><h4 style="margin:18px 0 4px">تعديلك</h4>'
@@ -897,39 +898,25 @@ async function clearEdit(id){
     if(r.ok){if(S.tasks[id])delete S.tasks[id].mine;delete ED[id];renderTask();}}catch(e){}
 }
 function apiOk(){return !/(^|\.)github\.io$/.test(location.hostname)}
-async function noteGhSave(id,del){
+function noteGhSave(id,del){
   var t=S.tasks[id];if(!t)return;
-  if(!ghTok()){needTok();return}
   var el=document.getElementById("eNt"),m=document.getElementById("eMsg");
-  var txt=del?"":(el?el.value.trim():""),at=new Date().toISOString();
-  if(m){m.textContent="بيتحفظ…";m.style.color="";m.style.fontWeight=""}
-  var prev=t.mine;
-  t.mine=Object.assign({},t.mine,{note:txt,noteAt:txt?at:"",noteBy:txt?"محمد":""});
-  try{
-    await ghWrite("note",function(ov){
-      var cur=ov.status[id]||{status:t.status,at:at};
-      cur.status=cur.status||t.status;cur.at=cur.at||at;
-      if(txt){cur.note=txt;cur.noteAt=at;cur.noteBy="محمد";}else{delete cur.note;delete cur.noteAt;delete cur.noteBy;}
-      ov.status[id]=cur;
-    });
-    setNote(id,"");
-    if(m)m.textContent=txt?"اتحفظت ونزلت على البورد":"اتمسحت";
-    renderTask();render();
-  }catch(e){t.mine=prev;if(m){m.textContent=e.message;m.style.color="#c0392b";m.style.fontWeight="700"}}
+  var txt=del?"":(el?el.value.trim():"");
+  setNote(id,txt);
+  t.mine=Object.assign({},t.mine);
+  if(txt){t.mine.note=txt;t.mine.noteAt=getNoteAt(id);t.mine.noteBy="محمد";}
+  else{delete t.mine.note;delete t.mine.noteAt;delete t.mine.noteBy;}
+  if(m){m.textContent=txt?"اتحفظت على الجهاز ده بس":"اتمسحت";m.style.color="";m.style.fontWeight=""}
+  renderTask();render();
 }
-async function migrateNotes(){
-  if(!ghTok())return;
-  var loc=ovNotes(),ids=Object.keys(loc);if(!ids.length)return;
-  var at=new Date().toISOString();
+/* الملاحظات محلية بالكامل: بتتحفظ على الجهاز ده بس، ومبتتكتبش في user-overlay.json العام. */
+function hydrateNotes(){
   try{
-    await ghWrite("notes migration",function(ov){
-      ids.forEach(function(id){
-        var cur=ov.status[id]||{status:(S.tasks[id]&&S.tasks[id].status)||"todo",at:at};
-        if(!cur.note){cur.note=loc[id];cur.noteAt=at;cur.noteBy="محمد";}
-        ov.status[id]=cur;
-      });
+    var m=ovNotes(),a=ovNoteAt();
+    Object.keys(m).forEach(function(id){
+      var t=S.tasks[id];if(!t||!m[id])return;
+      t.mine=Object.assign({},t.mine,{note:m[id],noteAt:a[id]||"",noteBy:"محمد"});
     });
-    try{localStorage.removeItem("ovNotes")}catch(e){}
   }catch(e){}
 }
 function newTaskM(){
@@ -994,7 +981,9 @@ function ovMerge(a,b){
   return out;
 }
 function ovNotes(){try{return JSON.parse(localStorage.getItem("ovNotes")||"{}")||{}}catch(e){return {}}}
-function setNote(id,txt){try{var m=ovNotes();if(txt)m[id]=txt;else delete m[id];localStorage.setItem("ovNotes",JSON.stringify(m))}catch(e){}}
+function ovNoteAt(){try{return JSON.parse(localStorage.getItem("ovNoteAt")||"{}")||{}}catch(e){return {}}}
+function setNote(id,txt){try{var m=ovNotes(),a=ovNoteAt();if(txt){m[id]=txt;a[id]=new Date().toISOString()}else{delete m[id];delete a[id]}localStorage.setItem("ovNotes",JSON.stringify(m));localStorage.setItem("ovNoteAt",JSON.stringify(a))}catch(e){}}
+function getNoteAt(id){try{return ovNoteAt()[id]||""}catch(e){return ""}}
 function getNote(id){try{return ovNotes()[id]||""}catch(e){return ""}}
 function noteGh(id,v){setNote(id,v);var m=document.getElementById("eMsg");if(m){m.textContent=v?"اتحفظت على الجهاز":"اتمسحت";m.style.color=""}}
 function applyOverlay(ov){
@@ -1014,10 +1003,10 @@ function applyOverlay(ov){
   Object.keys(ov.status||{}).forEach(function(id){
     var e=ov.status[id]||{},t=S.tasks[id];if(!t)return;
     if(e.status)t.status=e.status;
-    var nt=e.note||(t.mine&&t.mine.note)||"";
-    t.mine={status:e.status||"",at:e.at||"",note:nt,noteAt:e.noteAt||"",noteBy:e.noteBy||""};
+    t.mine={status:e.status||"",at:e.at||"",note:(t.mine&&t.mine.note)||""};
     if(e.at)t.updated=fmtAt(e.at);
   });
+  hydrateNotes();
 }
 async function fetchOverlay(){
   var c=ghCfg();
