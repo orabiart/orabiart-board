@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-07T23:19:42+02:00",
- "generated_label": "٧ ديسمبر، ١١:١٩ م",
+ "generated_at": "2026-12-08T18:22:43+02:00",
+ "generated_label": "٨ ديسمبر، ٦:٢٢ م",
  "agents": {
   "khaled": {
    "name": "خالد",
@@ -1280,10 +1280,10 @@
    "title": "فيديو مراحل خلق الإنسان v6",
    "projectId": "video",
    "agentId": "salma",
-   "status": "review",
+   "status": "done",
    "priority": "mid",
-   "updated": "١ ديسمبر",
-   "ask": "آيتان في السكربت محتاجين قرارك قبل النسخة النهائية.",
+   "updated": "اليوم ٦:٢٥ م",
+   "ask": null,
    "subtasks": [
     {
      "t": "v6 بجودة عالية",
@@ -1298,20 +1298,18 @@
      "d": false
     }
    ],
-   "result": "v6 (٦:٥٧) بالكريدت النهائي.",
+   "result": "v6 (٦:٥٧) بالكريدت النهائي. اتقفل بطلبك ٨ ديسمبر.",
    "comments": [],
-   "waiting": "آيتان في السكربت محتاجين قرارك قبل النسخة النهائية.",
    "next": "قرار الآيتين",
+   "unlinked": true,
+   "tool": "Google Flow",
+   "toolId": "flow",
    "pending": [
     {
      "title": "فيديو مراحل خلق الإنسان: آيتان في السكربت",
      "changes": "الكهف ٣٤ والدخان ١٢ محتاجين قرارك."
     }
-   ],
-   "unlinked": true,
-   "tool": "Google Flow",
-   "toolId": "flow",
-   "reviewMissing": "فيديو مراحل خلق الإنسان v6 والآيتان في السكربت مش متحطين لسه."
+   ]
   },
   "t25": {
    "title": "ملفات أجيال التفاعلية",
