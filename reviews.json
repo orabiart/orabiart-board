@@ -346,27 +346,30 @@ function notifM(){
    +'<span class="sp"></span><span class="note" id="nMsg">'+(on?'شغالة':'مقفولة')+'</span></div>';
   showM(html);
 }
+/* الإشعارات بتشتغل من سيرفر Cloudflare. البورد نفسه بقى على github.io، فبندي العنوان المطلق عشان نلاقي السيرفر. */
+var API_BASE=(/^orabiart\.github\.io$/.test(location.hostname))?"https://orabiart-work.pages.dev":"";
 async function enablePush(){
   var msg=document.getElementById("nMsg");
   try{
     var perm=await Notification.requestPermission();
     if(perm!=="granted"){if(msg)msg.textContent="لازم تسمح بالإشعارات";return}
     var reg=await navigator.serviceWorker.ready;
-    var kr=await fetch("/api/push/key",{cache:"no-store"}); if(!kr.ok)throw new Error("noserver"); var k=await kr.json();
+    var kr; try{kr=await fetch(API_BASE+"/api/push/key",{cache:"no-store"})}catch(e){throw new Error("blocked")}
+    if(!kr.ok)throw new Error("noserver"); var k=await kr.json();
     var sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64ToU8(k.key)});
     var j=sub.toJSON();
-    var r=await fetch("/api/push/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({subscription:{endpoint:j.endpoint,keys:j.keys},mode:pushMode()})});
+    var r; try{r=await fetch(API_BASE+"/api/push/subscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({subscription:{endpoint:j.endpoint,keys:j.keys},mode:pushMode()})})}catch(e){throw new Error("blocked")}
     if(!r.ok)throw new Error("save failed");
     localStorage.setItem("pushEp",j.endpoint);
     if(msg)msg.textContent="شغالة ✓"; setTimeout(function(){closeM();notifM()},700);
-  }catch(e){ if(msg)msg.textContent=(e.message==="noserver"?"الإشعارات بتتفعّل من نسخة Cloudflare (orabiart-work.pages.dev)":"مش عارف أفعلها: "+e.message); }
+  }catch(e){ if(msg)msg.textContent=(e.message==="blocked"?"شبكتك الحالية مش بتوصل لسيرفر الإشعارات (orabiart-work.pages.dev). افتح الصفحة مرة من بيانات الموبايل وفعّل الإشعارات من هناك.":(e.message==="noserver"?"سيرفر الإشعارات مش جاهز دلوقتي، جرّب بعد شوية.":"مش عارف أفعلها: "+e.message)); }
 }
 async function disablePush(){
   var ep=pushEp(),msg=document.getElementById("nMsg");
   try{
     var reg=await navigator.serviceWorker.ready; var sub=await reg.pushManager.getSubscription();
     if(sub)await sub.unsubscribe();
-    if(ep)await fetch("/api/push/unsubscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:ep})});
+    if(ep)try{await fetch(API_BASE+"/api/push/unsubscribe",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:ep})})}catch(e){}
     localStorage.removeItem("pushEp");
     if(msg)msg.textContent="اتوقفت"; setTimeout(function(){closeM();notifM()},700);
   }catch(e){ if(msg)msg.textContent="حصلت مشكلة"; }
@@ -374,7 +377,7 @@ async function disablePush(){
 async function setPushMode(m){
   try{localStorage.setItem("pushMode",m)}catch(e){}
   var ep=pushEp();
-  if(ep){try{await fetch("/api/push/mode",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:ep,mode:m})})}catch(e){}}
+  if(ep){try{await fetch(API_BASE+"/api/push/mode",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({endpoint:ep,mode:m})})}catch(e){}}
 }
 
 const CHICK = {
@@ -738,6 +741,7 @@ function renderTask(){
   showM(`<div class="row"><h3 class="sp" style="margin:0">${esc(t.title)}</h3><button class="btn ghost sm" onclick="closeM()">إغلاق ✕</button></div>
   <div class="row" style="margin:14px 0;flex-wrap:wrap"><span class="tag">${ST[t.status]}</span>${t.priority?`<span class="tag">أولوية ${PRI[t.priority]||esc(t.priority)}</span>`:""}<span class="tag">${esc(pname||"بدون مشروع")}</span>${t.unlinked?' <span class="tag" style="border-style:dashed;opacity:.7">مش مربوط بتودو</span>':""}<span class="tag">${esc(a?.name||"غير مُسندة")}${a?.role?" · "+esc(a.role):""}</span></div>
   ${stChips(t)}
+  ${t.mine&&t.mine.note?`<div class="ask" style="margin-top:12px"><b>ملاحظة${t.mine.noteBy?" · "+esc(t.mine.noteBy):""}</b><div style="margin-top:6px">${esc(t.mine.note)}</div>${t.mine.noteAt?`<div class="note" style="margin-top:6px">${esc(fmtAt(t.mine.noteAt))}</div>`:""}</div>`:""}
   ${waiting?`<div class="ask"><b>مستني قرارك</b><div class="note">${esc(t.waiting||t.ask||"المهمة واقفة على موافقتك أو ملاحظاتك.")}</div></div>`:""}
   ${(t.review&&t.review.length||t.reviewMissing)?`<h4 style="margin:18px 0 6px">للمراجعة</h4>${reviewBlock(t)}${needsReview(t)?`<div class="ed"><textarea id="vNo" placeholder="سبب الرفض أو ملاحظة (اختياري عند الموافقة)"></textarea><div class="row"><button class="btn" onclick="verdict('${t.id||open}',true)">موافق ✓</button><button class="btn ghost" onclick="verdict('${t.id||open}',false)">مش موافق ✗</button><span class="sp"></span><span id="vMsg" class="note"></span></div></div>`:(decided(t)?`<div class="note">قرارك اتسجل ${esc(fmtAt(t.mine.at))}</div>`:"")}`:""}
   ${sec("المهمة",t.desc?`<div>${esc(t.desc)}</div>`:"")}
@@ -829,7 +833,7 @@ function writeFail(el,j){
 }
 async function verdict(id,ok){
   var t=S.tasks[id],m=document.getElementById("vMsg");
-  if(!TK){if(m)m.textContent="افتح اللوحة من رابطك الخاص عشان تقرر";return;}
+  if(!TK){if(m)m.textContent=ghTok()?"الموافقة والرفض بيتسجلوا من نسخة Cloudflare. من هنا تقدر تغيّر الحالة من الأزرار فوق الكارت.":"محتاج توكن GitHub الأول: الصقه مرة واحدة في الإعدادات ⚙، وبعدها تقدر تقرر وتغيّر الحالة.";return;}
   var no=document.getElementById("vNo"),txt=(no?no.value.trim():"");
   if(!ok&&!txt){if(m)m.textContent="اكتب سبب الرفض في سطر";return;}
   var body={taskId:id,status:ok?"doing":"revision",note:(ok?"[موافق] ":"[مرفوض] ")+txt,nextStep:ok?"تنفيذ بعد موافقتك":"تعديل حسب ملاحظتك"};
@@ -848,8 +852,23 @@ function reviewList(){
   return h+'<div class="list" style="margin-top:10px">'+ids.map(function(i){var t=S.tasks[i];var a=(t.review||[]).filter(function(x){return x.thumb})[0];
     return '<div class="item" onclick="openTask(\''+i+'\')"><div class="row">'+(a?'<img class="rv-th" src="'+esc(a.thumb)+'" alt="">':'')+'<div class="sp"><b>'+esc(t.title)+'</b><div class="note">'+esc(proj(t.projectId)?.name||"")+' · '+esc(t.waiting||t.ask||"")+'</div>'+(t.reviewMissing&&!(t.review&&t.review.length)?'<div class="note" style="color:#c0392b">ناقص: '+esc(t.reviewMissing)+'</div>':'')+'</div><span class="tag">افتح الكارت ←</span></div></div>';}).join("")+'</div></section>';
 }
+function notePanel(t){
+  var mm=t.mine||{},haz=mm.note||"",whn=mm.noteAt?fmtAt(mm.noteAt):"";
+  return '<div class="ed" style="margin-top:16px"><h4 style="margin:0 0 6px">ملاحظتك</h4>'
+   +'<div class="note">الملاحظة بتتحفظ على الجهاز ده بس — مش بتتنشر على البورد ومش بتظهر على أجهزة تانية.</div>'
+   +'<textarea id="eNt" placeholder="اكتب ملاحظتك" style="margin-top:8px">'+esc(haz)+'</textarea>'
+   +'<div class="row" style="margin-top:8px"><button class="btn" onclick="noteGhSave(\''+t.id+'\')">حفظ الملاحظة</button>'
+   +(haz?'<button class="btn ghost sm" onclick="noteGhSave(\''+t.id+'\',1)">امسح</button>':'')+"\n"
+   +'<span class="sp"></span><span id="eMsg" class="note" role="status">'+esc(haz?('محفوظة'+(whn?' · '+whn:'')):'')+'</span></div></div>';
+}
 function editPanel(t){
-  if(!TK)return '<div class="ask" style="margin-top:16px"><b>للتعديل</b><div class="note">افتح اللوحة من رابطك الخاص عشان تغيّر الحالة، تكتب ملاحظتك، وتضيف مهمة.</div></div>';
+  if(!TK){
+    if(ghTok()){ return notePanel(t); }
+    return '<div class="ask" style="margin-top:16px"><b>محتاج توكن GitHub الأول</b>'
+     +'<div class="note">عشان تغيّر حالة أو تضيف مهمة، الصق توكن GitHub مرة واحدة في الإعدادات ⚙. بيتحفظ على الجهاز ده بس.</div>'
+     +'<div class="row" style="margin-top:10px"><button class="btn" onclick="setM()">افتح الإعدادات ⚙</button></div></div>'
+     + notePanel(t);
+  }
   var e=t.mine||{},cur=e.status||t.status;
   return '<div class="ed"><h4 style="margin:18px 0 4px">تعديلك</h4>'
    +'<div class="f"><label class="note">الحالة<select id="eSt">'+COLS.map(function(c){return '<option value="'+c[0]+'" '+(cur===c[0]?'selected':'')+'>'+c[1]+'</option>';}).join('')+'</select></label>'
@@ -879,6 +898,27 @@ async function clearEdit(id){
     if(r.ok){if(S.tasks[id])delete S.tasks[id].mine;delete ED[id];renderTask();}}catch(e){}
 }
 function apiOk(){return !/(^|\.)github\.io$/.test(location.hostname)}
+function noteGhSave(id,del){
+  var t=S.tasks[id];if(!t)return;
+  var el=document.getElementById("eNt"),m=document.getElementById("eMsg");
+  var txt=del?"":(el?el.value.trim():"");
+  setNote(id,txt);
+  t.mine=Object.assign({},t.mine);
+  if(txt){t.mine.note=txt;t.mine.noteAt=getNoteAt(id);t.mine.noteBy="محمد";}
+  else{delete t.mine.note;delete t.mine.noteAt;delete t.mine.noteBy;}
+  if(m){m.textContent=txt?"اتحفظت على الجهاز ده بس":"اتمسحت";m.style.color="";m.style.fontWeight=""}
+  renderTask();render();
+}
+/* الملاحظات محلية بالكامل: بتتحفظ على الجهاز ده بس، ومبتتكتبش في user-overlay.json العام. */
+function hydrateNotes(){
+  try{
+    var m=ovNotes(),a=ovNoteAt();
+    Object.keys(m).forEach(function(id){
+      var t=S.tasks[id];if(!t||!m[id])return;
+      t.mine=Object.assign({},t.mine,{note:m[id],noteAt:a[id]||"",noteBy:"محمد"});
+    });
+  }catch(e){}
+}
 function newTaskM(){
   if(ghTok()){newTaskGh();return}
   if(!apiOk()){needTok();return}
@@ -941,8 +981,11 @@ function ovMerge(a,b){
   return out;
 }
 function ovNotes(){try{return JSON.parse(localStorage.getItem("ovNotes")||"{}")||{}}catch(e){return {}}}
-function setNote(id,txt){try{var m=ovNotes();if(txt)m[id]=txt;else delete m[id];localStorage.setItem("ovNotes",JSON.stringify(m))}catch(e){}}
+function ovNoteAt(){try{return JSON.parse(localStorage.getItem("ovNoteAt")||"{}")||{}}catch(e){return {}}}
+function setNote(id,txt){try{var m=ovNotes(),a=ovNoteAt();if(txt){m[id]=txt;a[id]=new Date().toISOString()}else{delete m[id];delete a[id]}localStorage.setItem("ovNotes",JSON.stringify(m));localStorage.setItem("ovNoteAt",JSON.stringify(a))}catch(e){}}
+function getNoteAt(id){try{return ovNoteAt()[id]||""}catch(e){return ""}}
 function getNote(id){try{return ovNotes()[id]||""}catch(e){return ""}}
+function noteGh(id,v){setNote(id,v);var m=document.getElementById("eMsg");if(m){m.textContent=v?"اتحفظت على الجهاز":"اتمسحت";m.style.color=""}}
 function applyOverlay(ov){
   if(!ov)return;
   (ov.newTasks||[]).forEach(function(n){
@@ -963,13 +1006,19 @@ function applyOverlay(ov){
     t.mine={status:e.status||"",at:e.at||"",note:(t.mine&&t.mine.note)||""};
     if(e.at)t.updated=fmtAt(e.at);
   });
+  hydrateNotes();
 }
 async function fetchOverlay(){
   var c=ghCfg();
-  var urls=["user-overlay.json","https://raw.githubusercontent.com/"+c.owner+"/"+c.repo+"/"+c.branch+"/"+c.path];
-  for(var i=0;i<urls.length;i++){
-    try{var r=await fetch(urls[i]+"?v="+Date.now(),{cache:"no-store"});if(!r.ok)continue;var j=await r.json();if(j&&typeof j==="object")return j}catch(e){}
-  }
+  /* الـoverlay بيتقري من GitHub API بس — raw.githubusercontent متخزّن على CDN وبيتأخر دقيقة-دقيقتين بعد أي كتابة، فالقراءة منه كانت ممكن توري حالة قديمة. */
+  try{
+    var h={"Accept":"application/vnd.github+json"},tk=ghTok();if(tk)h["Authorization"]="Bearer "+tk;
+    var r=await fetch("https://api.github.com/repos/"+c.owner+"/"+c.repo+"/contents/"+c.path+"?ref="+c.branch,{headers:h,cache:"no-store"});
+    if(r.status===404)return null;
+    if(r.ok){var j=await r.json(),p=null;try{p=JSON.parse(b64u8(j.content||""))}catch(e){}if(p&&typeof p==="object")return p;}
+  }catch(e){}
+  /* لو الـAPI مش متاح (شبكة/حد المعدل): آخر نسخة معروفة على الجهاز */
+  try{var loc=JSON.parse(localStorage.getItem("ovLocal")||"null");if(loc&&typeof loc==="object")return loc}catch(e){}
   return null;
 }
 async function loadOverlay(){
@@ -979,7 +1028,7 @@ async function loadOverlay(){
 }
 function ghErrMsg(r){
   if(r.status===401)return "التوكن غلط أو انتهى. اعمل واحد جديد من إعدادات جيتهاب والصقه هنا.";
-  if(r.status===403)return "التوكن مش معاه صلاحية الكتابة. لازم Contents تكون Read and write على ريبو orabiart-board.";
+  if(r.status===403)return "التوكن مش معاه صلاحية كتابة على الريبو — اعمله من جديد بصلاحية repo، وخلي Contents: Read and write على orabiart-board.";
   if(r.status===404)return "مش لاقي الملف أو الريبو. اتأكد إن التوكن على ريبو orabiart-board ومعاه Contents: Read and write.";
   if(r.status===409||r.status===422)return "conflict";
   if(r.status>=500)return "جيتهاب مش مستجيب دلوقتي. جرّب تاني بعد شوية.";
@@ -1095,7 +1144,7 @@ async function setStatus(id,st){
   t.status=st;t.mine={status:st,at:at,note:(t.mine&&t.mine.note)||""};t.updated=fmtAt(at);
   closeM();render();toast("الحالة اتغيّرت — هتظهر على كل الأجهزة بعد شوية");
   try{await ghWrite("status",function(ov){ov.status[id]={status:st,at:at}})}
-  catch(e){t.status=prev;if(prevMine===undefined)delete t.mine;else t.mine=prevMine;render();
+  catch(e){t.status=prev;if(prevMine===undefined)delete t.mine;else t.mine=prevMine;render();toast("ما اتغيّرتش — التفاصيل في الرسالة");
     showM('<div class="row"><h3 class="sp" style="margin:0">مش اتحفظ</h3><button class="btn ghost sm" onclick="closeM()">إغلاق ✕</button></div><p class="note" style="margin-top:12px">'+esc(e.message)+'</p><div class="row" style="margin-top:14px"><button class="btn" onclick="closeM()">تمام</button></div>')}
 }
 /* ---------- end overlay layer ---------- */
