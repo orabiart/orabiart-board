@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-09T16:06:55+02:00",
- "generated_label": "٩ ديسمبر، ٤:٠٦ م",
+ "generated_at": "2026-12-09T16:10:33+02:00",
+ "generated_label": "٩ ديسمبر، ٤:١٠ م",
  "agents": {
   "khaled": {
    "name": "خالد",
@@ -3044,7 +3044,9 @@
      "title": "كيت الديزاين سيستم (أ): نكمّل الدفعة (ب)؟",
      "changes": "الدفعة (أ) للمراجعة في الصفحة 02 Core System، والسؤال: نكمّل (ب)؟"
     }
-   ]
+   ],
+   "out": "https://www.figma.com/design/B35ElOEnYwVDg38mN2cmrO/Orabiart-Design-System-v1",
+   "outLabel": "ملف الفيجما — الصفحة 02 Core System"
   }
  },
  "today": [
