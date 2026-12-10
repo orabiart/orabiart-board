@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#f3e08a">
-<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الورشة">
@@ -235,7 +235,7 @@ const avatar=(a,c="")=>a?`<span class="av ${c}" style="background:${esc(a.color)
 
 let __ip = null;
 function doInstall(){ if(!__ip) return; __ip.prompt(); __ip.userChoice.then(function(){ __ip=null; var b=$("#install"); if(b) b.style.display="none"; }); }
-if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(function(){}); }
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("/sw.js").catch(function(){}); }
 window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); __ip=e; var b=$("#install"); if(b) b.style.display=""; });
 window.addEventListener("appinstalled",function(){ var b=$("#install"); if(b) b.style.display="none"; });
 function setBadge(n){ try{ if(navigator.setAppBadge){ n>0?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(e){} }
@@ -809,7 +809,8 @@ function needsReview(t){return (t.review&&t.review.length||t.reviewMissing)&&isW
 function reviewBlock(t){
   var r=t.review||[];
   var items=r.map(function(a){
-    if(a.thumb)return '<span class="rv-img">'+'<img src="'+esc(a.thumb)+'" alt="'+esc(a.label||"معاينة")+'" loading="lazy"><span class="note">'+esc(a.label||"معاينة")+'</span></span>';
+    if(a.thumb){var inner='<img src="'+esc(a.thumb)+'" alt="'+esc(a.label||"معاينة")+'" loading="lazy"><span class="note">'+esc(a.label||"معاينة")+'</span>';
+      return a.url?'<a class="rv-img" href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">'+inner+'<span class="note" style="display:inline-block;margin-top:2px">↗ الأصل</span></a>':'<span class="rv-img">'+inner+'</span>';}
     return a.url?'<a class="out" style="font-size:14px;display:inline-block;margin:4px 0" href="'+esc(a.url)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()">↗ '+esc(a.label||"افتح")+'</a>':'<span class="note" style="display:inline-block;margin:4px 0">'+esc(a.label||"مرفق")+'</span>';
   }).join("");
   var miss=t.reviewMissing?'<div class="cm rev">لسه مفيش ملف للمراجعة: '+esc(t.reviewMissing)+'</div>':"";

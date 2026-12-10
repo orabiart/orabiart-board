@@ -1,5 +1,5 @@
-const CACHE = "board-mirror-v7";
-const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];
+const CACHE = "board-v8";
+const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
@@ -16,14 +16,14 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
 
-  const netFirst = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/data.json") || url.pathname.endsWith("/index.html");
+  const netFirst = req.mode === "navigate" || url.pathname === "/" || url.pathname === "/data.json" || url.pathname === "/index.html";
   if (netFirst) {
     e.respondWith(
       fetch(req).then((r) => {
         const copy = r.clone();
         caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
         return r;
-      }).catch(() => caches.match(req).then((m) => m || caches.match("./index.html")))
+      }).catch(() => caches.match(req).then((m) => m || caches.match("/index.html")))
     );
     return;
   }
@@ -50,8 +50,8 @@ self.addEventListener("push", (e) => {
     } catch (err) {}
     await self.registration.showNotification(title, {
       body, tag, renotify: true, dir: "rtl", lang: "ar",
-      icon: "icons/icon-192.png", badge: "icons/icon-192.png",
-      data: { url: "./" }
+      icon: "/icons/icon-192.png", badge: "/icons/icon-192.png",
+      data: { url: "/" }
     });
   })());
 });
@@ -61,7 +61,7 @@ self.addEventListener("notificationclick", (e) => {
   e.waitUntil((async () => {
     const all = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
     for (const c of all) { if ("focus" in c) { await c.focus(); return; } }
-    await self.clients.openWindow("./");
+    await self.clients.openWindow("/");
   })());
 });
 
