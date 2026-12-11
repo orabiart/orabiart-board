@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-11T16:39:54+02:00",
- "generated_label": "١١ ديسمبر، ٤:٣٩ م",
+ "generated_at": "2026-12-11T20:23:30+02:00",
+ "generated_label": "١١ ديسمبر، ٨:٢٣ م",
  "agents": {
   "khaled": {
    "name": "خالد",
@@ -3244,6 +3244,47 @@
     }
    ],
    "reviewSince": "2026-12-11T14:41:00.000Z"
+  },
+  "t81": {
+   "title": "مقارنة جودة: نفس البريف على أربع أدوات",
+   "projectId": "",
+   "agentId": "",
+   "status": "doing",
+   "priority": "mid",
+   "updated": "اليوم ٨:٢٤ م",
+   "subtasks": [
+    {
+     "t": "نسخة إنستنت",
+     "d": true
+    },
+    {
+     "t": "نسخة جيمناي",
+     "d": true
+    },
+    {
+     "t": "نسخة كلود (رجوع ١٢:٥٠ ص)",
+     "d": false
+    },
+    {
+     "t": "نسخة شات جي بي تي (مستني دخول منك)",
+     "d": false
+    }
+   ],
+   "result": "إنستنت ١٥ صفحة · ١٢ رسم · ١٥ مصدر — جيمناي ١٤ صفحة · ١١ رسم · ٨ مصادر — كلود وشات جي بي تي لسه",
+   "comments": [],
+   "tool": "Instinct",
+   "toolId": "instinct",
+   "next": "نسخة كلود (رجوع ١٢:٥٠ ص)",
+   "review": [
+    {
+     "label": "نسخة إنستنت — ١٥ صفحة · ١٢ رسم · ١٥ مصدر",
+     "url": "https://drive.google.com/file/d/1cuHhV4c8qvmSyimkzSVy4fod93PXMoCj/view"
+    },
+    {
+     "label": "نسخة جيمناي — ١٤ صفحة · ١١ رسم · ٨ مصادر",
+     "url": "https://drive.google.com/file/d/12QQ92-3E5A_yiJwR7VIDelvwH60YTfQU/view"
+    }
+   ]
   }
  },
  "today": [
