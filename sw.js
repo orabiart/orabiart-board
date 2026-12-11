@@ -1,5 +1,5 @@
-const CACHE = "board-v8";
-const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/maskable-512.png", "/icons/apple-touch-icon.png"];
+const CACHE = "board-v9";
+const SHELL = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png", "./icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()).catch(() => self.skipWaiting()));
@@ -16,14 +16,14 @@ self.addEventListener("fetch", (e) => {
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith("/api/")) return;
 
-  const netFirst = req.mode === "navigate" || url.pathname === "/" || url.pathname === "/data.json" || url.pathname === "/index.html";
+  const netFirst = req.mode === "navigate" || url.pathname.endsWith("/") || url.pathname.endsWith("/data.json") || url.pathname.endsWith("/index.html");
   if (netFirst) {
     e.respondWith(
       fetch(req).then((r) => {
         const copy = r.clone();
         caches.open(CACHE).then((c) => c.put(req, copy)).catch(() => {});
         return r;
-      }).catch(() => caches.match(req).then((m) => m || caches.match("/index.html")))
+      }).catch(() => caches.match(req).then((m) => m || caches.match("./index.html")))
     );
     return;
   }
@@ -41,7 +41,7 @@ self.addEventListener("push", (e) => {
         if (d.title) title = d.title;
         if (d.body) body = d.body;
       } else {
-        const r = await fetch("/api/push/pending", { cache: "no-store" });
+        const r = await fetch("./api/push/pending", { cache: "no-store" });
         if (r.ok) {
           const d = await r.json();
           if (d && d.count > 0) body = "مستنياك: " + d.count + " حاجة على الورشة";

@@ -8,9 +8,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="manifest" href="/manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#f3e08a">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="الورشة">
@@ -235,7 +235,7 @@ const avatar=(a,c="")=>a?`<span class="av ${c}" style="background:${esc(a.color)
 
 let __ip = null;
 function doInstall(){ if(!__ip) return; __ip.prompt(); __ip.userChoice.then(function(){ __ip=null; var b=$("#install"); if(b) b.style.display="none"; }); }
-if("serviceWorker" in navigator){ navigator.serviceWorker.register("/sw.js").catch(function(){}); }
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js",{scope:"./"}).catch(function(){}); }
 window.addEventListener("beforeinstallprompt",function(e){ e.preventDefault(); __ip=e; var b=$("#install"); if(b) b.style.display=""; });
 window.addEventListener("appinstalled",function(){ var b=$("#install"); if(b) b.style.display="none"; });
 function setBadge(n){ try{ if(navigator.setAppBadge){ n>0?navigator.setAppBadge(n):navigator.clearAppBadge(); } }catch(e){} }
@@ -266,7 +266,7 @@ function fail(){
    <p class="note">الصفحة فتحت، لكن ملف البيانات محتاج تحميل تاني. دوس «تحديث» أو افتح الصفحة تاني بعد شوية.</p>
    <button class="btn" style="margin-top:12px" onclick="location.reload()">إعادة المحاولة</button></div>`;
 }
-setTimeout(function(){if(!loaded)fail()},9000);
+setTimeout(function(){if(!loaded){load(true);setTimeout(function(){if(!loaded)fail()},15000)}},15000);
 load();
 
 function nav(){$("#nav").innerHTML=[["plan","خطة العمل"],["team","الفريق"],["dash","لوحة التحكم"],["decisions","قرارات تنتظرك"],["projects","المشاريع"],["board","المهام"],["agents","الوكلاء"]]
