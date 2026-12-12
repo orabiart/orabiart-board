@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-11T20:23:30+02:00",
- "generated_label": "١١ ديسمبر، ٨:٢٣ م",
+ "generated_at": "2026-12-12T12:48:35+02:00",
+ "generated_label": "١٢ ديسمبر، ١٢:٤٨ م",
  "agents": {
   "khaled": {
    "name": "خالد",
@@ -3285,6 +3285,116 @@
      "url": "https://drive.google.com/file/d/12QQ92-3E5A_yiJwR7VIDelvwH60YTfQU/view"
     }
    ]
+  },
+  "t82": {
+   "title": "Client Onboarding Kit — كوفي (مسودة)",
+   "projectId": "digital",
+   "agentId": "",
+   "status": "review",
+   "priority": "high",
+   "updated": "اليوم ١٢:٤٩ م",
+   "subtasks": [
+    {
+     "t": "تجهيز المنتج والغلاف",
+     "d": true
+    },
+    {
+     "t": "مراجعتك قبل النشر",
+     "d": false
+    }
+   ],
+   "result": "المنتج جاهز كمسودة على كوفي، والغلاف متجهز.",
+   "ask": "راجع المسودة على كوفي — موافق تتنشر؟",
+   "comments": [],
+   "tool": "ChatGPT",
+   "toolId": "gpt",
+   "waiting": "راجع المسودة على كوفي — موافق تتنشر؟",
+   "next": "مراجعتك قبل النشر",
+   "review": [
+    {
+     "label": "معاينة المنتج على كوفي",
+     "url": "https://ko-fi.com/s/0b5e1bcee1?preview=true"
+    }
+   ],
+   "reviewSince": "2026-12-12T10:49:00.000Z"
+  },
+  "t83": {
+   "title": "ريدبابل دفعة ٦ — إتقان/حكمة/سكينة/يقين",
+   "projectId": "digital",
+   "agentId": "",
+   "status": "review",
+   "priority": "high",
+   "updated": "اليوم ١٢:٤٩ م",
+   "subtasks": [
+    {
+     "t": "الأربع تصاميم (إتقان/حكمة/سكينة/يقين)",
+     "d": true
+    },
+    {
+     "t": "مراجعتك قبل الرفع",
+     "d": false
+    }
+   ],
+   "result": "أربع تصاميم جديدة جاهزة للدفعة السادسة على ريدبابل.",
+   "ask": "راجع الأربع تصاميم — موافق نرفعهم؟",
+   "comments": [],
+   "tool": "ChatGPT",
+   "toolId": "gpt",
+   "waiting": "راجع الأربع تصاميم — موافق نرفعهم؟",
+   "next": "مراجعتك قبل الرفع",
+   "review": [
+    {
+     "label": "فولدر دفعة ٦ على درايف",
+     "url": "https://drive.google.com/drive/folders/1pvxvfw5qVWLIUXHNGjhJTEATUjlyzyIX"
+    }
+   ],
+   "reviewSince": "2026-12-12T10:49:00.000Z"
+  },
+  "t84": {
+   "title": "عروض أبورك (٣)",
+   "projectId": "outreach",
+   "agentId": "",
+   "status": "review",
+   "priority": "high",
+   "updated": "اليوم ١٢:٤٩ م",
+   "subtasks": [
+    {
+     "t": "ترشيح ٣ وظائف",
+     "d": true
+    },
+    {
+     "t": "اختيارك للعرض",
+     "d": false
+    }
+   ],
+   "result": "تلات وظايف مرشحة، كل واحدة بهوية بصرية كاملة — محتاج تختار واحدة نقدم عليها.",
+   "ask": "اختار عرض واحد نقدم عليه من التلاتة.",
+   "comments": [],
+   "tool": "Instinct",
+   "toolId": "instinct",
+   "waiting": "اختار عرض واحد نقدم عليه من التلاتة.",
+   "next": "اختيارك للعرض",
+   "pending": [
+    {
+     "title": "التواصل مع المؤسسات الأمريكية: عنوان بريدي",
+     "changes": "من غير عنوان، الرسايل الأمريكية موقوفة."
+    }
+   ],
+   "review": [
+    {
+     "label": "(أ) Brand Identity لشركة Industrial AI سعودية",
+     "url": "https://www.upwork.com/jobs/Brand-span-class-highlight-Identity-span-for-Industrial-Company-Logo-span-class-highlight-Visual-span-span-class-highlight-Identity-span-amp-Website_~022131485903825870969/"
+    },
+    {
+     "label": "(ب) Brand identity لآلة كتابة فاخرة",
+     "url": "https://www.upwork.com/jobs/Brand-identity-and-visual-system-for-premium-everyday-carry-writing-instrument_~022131664947569116444/"
+    },
+    {
+     "label": "(ج) لوجو + هوية بصرية — جلاسجو",
+     "url": "https://www.upwork.com/jobs/span-class-highlight-Logo-span-and-Visual-Identity-span-class-highlight-Design-span_~022131664030074085497/"
+    }
+   ],
+   "reviewSince": "2026-12-12T10:49:00.000Z"
   }
  },
  "today": [
