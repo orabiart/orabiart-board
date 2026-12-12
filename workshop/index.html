@@ -162,6 +162,19 @@ header.top{display:flex;align-items:center;gap:12px;padding:6px 2px 14px}
 .empty{color:var(--mut);font-size:13px;text-align:center;padding:26px 10px}
 @media(min-width:720px){.mob-only{display:none}}
 footer.foot{margin-top:22px;font-size:11.5px;color:var(--mut);text-align:center}
+
+.backlink{margin-inline-start:8px;font-size:12.5px;font-weight:600;color:var(--ink);text-decoration:none;
+  border:1px solid var(--line);background:var(--card);border-radius:999px;padding:7px 13px;white-space:nowrap}
+.backlink:hover{border-color:#d9c8a4}
+.synchip{font-size:11px;font-weight:600;color:var(--mut);background:var(--chip);border-radius:999px;padding:5px 10px;white-space:nowrap}
+@media(max-width:719px){
+  .backlink,.synchip{font-size:11px;padding:5px 9px}
+  header.top{flex-wrap:wrap;row-gap:8px;align-items:center}
+  .brand{flex:1 1 100%;min-width:0}
+  .brand p{font-size:12px}
+  .tabs{margin-inline-start:0}
+  .backlink{margin-inline-start:auto}
+}
 </style>
 </head>
 <body>
@@ -169,12 +182,14 @@ footer.foot{margin-top:22px;font-size:11.5px;color:var(--mut);text-align:center}
   <header class="top">
     <div class="brand">
       <h1>الورشة</h1>
-      <p>أوضة الوكلاء — اضغط على أي مكتب<span class="mob-only"> · اسحب الغرفة</span></p>
+      <p>أوضة الوكلاء جوّه بورد الورشة — اضغط على أي مكتب<span class="mob-only"> · اسحب الغرفة</span></p>
     </div>
     <div class="tabs" role="tablist">
       <button role="tab" id="tab-room" aria-selected="true" aria-controls="view-room">الغرفة</button>
       <button role="tab" id="tab-mtg" aria-selected="false" aria-controls="view-mtg">اجتماع</button>
     </div>
+    <span class="synchip" id="syncChip">محلي</span>
+    <a class="backlink" href="../">→ البورد</a>
   </header>
 
   <section class="view on" id="view-room">
@@ -228,7 +243,7 @@ footer.foot{margin-top:22px;font-size:11.5px;color:var(--mut);text-align:center}
       <button class="btn" id="sheet-close">قفل</button>
       <span class="sstat" id="sheet-status"></span>
     </div>
-    <div class="note" style="margin-top:8px">التعليق بيتسجل في تبويب اجتماع على الجهاز ده — من غير توكن ولا تسجيل.</div>
+    <div class="note" style="margin-top:8px">الرسالة بتتسجل في تبويب اجتماع. لو توكن GitHub متسجل في إعدادات البورد ⚙، بتتزامن مع البورد على كل أجهزتك؛ من غير توكن بتفضل على الجهاز ده بس.</div>
     <div class="msg ag" id="sheet-reply" style="display:none"></div>
   </div>
 </div>
@@ -484,11 +499,10 @@ document.getElementById('sheet-send').onclick = async ()=>{
   rp.style.display = 'none';
   let res = null;
   try{ res = await askModel(id, text); }catch(e){ res = null; }
-  const a = AGENTS[id];
-  const body = res ? res.text : REPLY[(id.charCodeAt(0))%REPLY.length](a);
-  thread.push({from:id, text:body, src: res ? 'model' : 'local', ts:Date.now()});
+  const body = res ? res.text : 'مش قادر أرد دلوقتي (الموديل المجاني مش مستجيب). رسالتك اتسجلت وهتتراجع.';
+  thread.push({from:id, text:body, src: res ? 'model' : 'failed', ts:Date.now()});
   save(); renderThread();
-  st.textContent = res ? 'رد وصل — اتسجل في تبويب اجتماع (من غير توكن)' : 'الموديل مش متاح — رد محلي، واتسجل في تبويب اجتماع (من غير توكن)';
+  st.textContent = res ? 'رد وصل — اتسجل في تبويب اجتماع' : 'الموديل مش متاح دلوقتي — الرسالة اتسجلت';
   rp.textContent = body; rp.style.display = 'block';
 };
 document.getElementById('sheet-add').onclick = ()=>{
@@ -502,12 +516,57 @@ let thread = [];
 try{ const s = JSON.parse(localStorage.getItem('workshop-thread-v2')||'null'); if(s) thread = s; }catch(e){}
 try{ const s = JSON.parse(localStorage.getItem('workshop-selected-v2')||'null'); if(s) s.forEach(x=>{ if(AGENTS[x]) selected.add(x); }); }catch(e){}
 
-function save(){
+/* ---------- مزامنة مع ريبو البورد (نفس توكن GitHub اللي في إعدادات البورد ⚙) ---------- */
+const GH = { owner:'orabiart', repo:'orabiart-board', path:'workshop/state.json', branch:'main' };
+let remoteSha = null, pushTimer = 0, syncBusy = false;
+function ghTok(){ try{ return localStorage.getItem('ghToken')||''; }catch(e){ return ''; } }
+function setChip(t){ const c = document.getElementById('syncChip'); if(c) c.textContent = t; }
+function b64d(t){ return decodeURIComponent(escape(atob(String(t||'').replace(/\n/g,'')))); }
+function b64e(t){ return btoa(unescape(encodeURIComponent(t))); }
+
+async function ghPull(){
+  if(!ghTok()){ setChip('محلي على الجهاز'); return; }
+  try{
+    const r = await fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo+'/contents/'+GH.path+'?ref='+GH.branch+'&t='+Date.now(),
+      {headers:{Authorization:'Bearer '+ghTok(),Accept:'application/vnd.github+json'},cache:'no-store'});
+    if(r.status === 404){ setChip('متزامن'); schedulePush(); return; }
+    if(!r.ok) throw new Error('http '+r.status);
+    const j = await r.json();
+    remoteSha = j.sha;
+    const d = JSON.parse(b64d(j.content));
+    let added = 0;
+    if(Array.isArray(d.thread)){
+      const seen = new Set(thread.map(m => (m.ts||0)+'|'+m.from+'|'+m.text));
+      d.thread.forEach(m => { const k = (m.ts||0)+'|'+m.from+'|'+m.text; if(!seen.has(k)){ thread.push(m); added++; } });
+      thread.sort((a,b)=>(a.ts||0)-(b.ts||0));
+    }
+    if(Array.isArray(d.selected)) d.selected.forEach(x => { if(AGENTS[x]) selected.add(x); });
+    if(added){ saveLocalOnly(); renderThread(); renderChips(); }
+    setChip('متزامن');
+  }catch(e){ setChip('المزامنة مش شغالة'); }
+}
+function schedulePush(){ clearTimeout(pushTimer); pushTimer = setTimeout(ghPush, 1800); }
+async function ghPush(){
+  if(!ghTok() || syncBusy) return;
+  syncBusy = true;
+  try{
+    const body = {message:'workshop: تحديث حالة الأوضة', content:b64e(JSON.stringify({thread, selected:[...selected], updatedAt:new Date().toISOString()})), branch:GH.branch};
+    if(remoteSha) body.sha = remoteSha;
+    const r = await fetch('https://api.github.com/repos/'+GH.owner+'/'+GH.repo+'/contents/'+GH.path,
+      {method:'PUT',headers:{Authorization:'Bearer '+ghTok(),Accept:'application/vnd.github+json','Content-Type':'application/json'},body:JSON.stringify(body)});
+    if(!r.ok){ setChip('المزامنة مش شغالة'); syncBusy = false; return; }
+    const j = await r.json(); if(j && j.content) remoteSha = j.content.sha;
+    setChip('متزامن');
+  }catch(e){ setChip('المزامنة مش شغالة'); }
+  syncBusy = false;
+}
+function saveLocalOnly(){
   try{
     localStorage.setItem('workshop-thread-v2', JSON.stringify(thread));
     localStorage.setItem('workshop-selected-v2', JSON.stringify([...selected]));
   }catch(e){}
 }
+function save(){ saveLocalOnly(); schedulePush(); }
 function toggleAgent(id){
   selected.has(id) ? selected.delete(id) : selected.add(id);
   save(); renderChips(); updateSend();
@@ -527,7 +586,7 @@ function renderThread(){
       return `<div class="msg me"><span class="who">أنت${m.to.length?' · لـ '+m.to.map(id=>AGENTS[id]?AGENTS[id].name:id).join('، '):''}</span>${esc(m.text)}</div>`;
     }
     const a = AGENTS[m.from] || {name:m.from, color:'#ccc'};
-    const tag = m.src === 'model' ? 'رد من الموديل' : (m.src === 'pending' ? 'بيبعت…' : 'رد محلي');
+    const tag = m.src === 'model' ? 'رد من الموديل' : (m.src === 'pending' ? 'بيبعت…' : 'ملاحظة نظام');
     return `<div class="msg ag"><span class="who"><span class="dot" style="background:${a.color||'#ccc'}"></span>${a.name} <span class="tag-mock">${tag}</span></span>${esc(m.text)}</div>`;
   }).join("");
 }
@@ -565,8 +624,8 @@ async function askAgent(id, text, idx){
   thread.push(slot); save(); renderThread();
   let res = null;
   try{ res = await askModel(id, text); }catch(e){ res = null; }
-  slot.text = res ? res.text : REPLY[(id.charCodeAt(0)+idx)%REPLY.length](a);
-  slot.src = res ? 'model' : 'local';
+  slot.text = res ? res.text : 'مش قادر أرد دلوقتي (الموديل المجاني مش مستجيب). الرسالة اتسجلت.';
+  slot.src = res ? 'model' : 'failed';
   save(); renderThread();
 }
 
@@ -647,6 +706,7 @@ document.getElementById('tab-mtg').onclick = ()=>showView('mtg');
   setTimeout(run, 300);
 })();
 renderLegend(); renderCards(); renderRoom(); renderChips(); updateSend();
+ghPull();
 function refreshLabels(){
   const ids = Object.keys(AGENTS);
   const live = ids.filter(k=>AGENTS[k] && AGENTS[k].live !== false).length;
