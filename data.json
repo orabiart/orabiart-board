@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-13T16:21:57+02:00",
- "generated_label": "١٣ ديسمبر، ٤:٢١ م",
+ "generated_at": "2026-12-13T16:28:09+02:00",
+ "generated_label": "١٣ ديسمبر، ٤:٢٨ م",
  "agents": {
   "khaled": {
    "name": "خالد",
@@ -1033,7 +1033,7 @@
   },
   "t18": {
    "title": "منتجات الأطفال: مراجعة محتوى الوضوء",
-   "projectId": "lantern",
+   "projectId": "hakim",
    "agentId": "ramy",
    "status": "review",
    "priority": "mid",
@@ -1057,12 +1057,6 @@
    "comments": [],
    "waiting": "خطوات الوضوء محتاجة مراجعة من متخصص قبل أي بيع.",
    "next": "مراجعة المحتوى",
-   "pending": [
-    {
-     "title": "فانوس صغير: تأكيد الاسم + مراجعة خطوات الوضوء",
-     "changes": "محتاج مراجعة من متخصص قبل أي بيع."
-    }
-   ],
    "history": [
     {
      "at": "١٢ ديسمبر، ٩:١٣ م",
@@ -3552,6 +3546,160 @@
     }
    ],
    "reviewSince": "2026-12-12T15:21:00.000Z"
+  },
+  "t87": {
+   "title": "داشبورد هندسة الأجيال — الدفعة الأولى",
+   "projectId": "ajyal",
+   "agentId": "huda",
+   "status": "review",
+   "priority": "high",
+   "updated": "اليوم ٢:٥٩ م",
+   "result": "الدفعة الأولى اترفعت: اعتماد أو طلب تعديل، عدّاد جولات، حِمل العمل، تقويم، قوالب، مؤقت وساعات، نشر على أكتر من منصة بتاريخ واحد، تنبيهات، إحصائيات، نسخة احتياطية، وPWA.",
+   "ask": "جرّبه من الموبايل وقل رأيك.",
+   "subtasks": [],
+   "comments": [],
+   "tool": "Instinct",
+   "toolId": "instinct",
+   "waiting": "جرّبه من الموبايل وقل رأيك.",
+   "out": "https://ajacadd.web.app",
+   "outLabel": "الداشبورد",
+   "review": [
+    {
+     "label": "الداشبورد (لينك تجريبي)",
+     "url": "https://ajacadd.web.app"
+    }
+   ],
+   "reviewSince": "2026-12-13T16:35:00.000Z"
+  },
+  "t88": {
+   "title": "منصة حكيم — صفحة المتجر",
+   "projectId": "hakim",
+   "agentId": "",
+   "status": "review",
+   "priority": "high",
+   "updated": "اليوم ٣:٥٥ م",
+   "result": "الصفحة والمتجر معمولين ومختبرين محليًا في ملف واحد، وفيهم زرار ولينك وQR. مفيش حاجة منشورة لحد دلوقتي.",
+   "ask": "نطلع لينك عام يفتح من الموبايل؟",
+   "subtasks": [],
+   "comments": [],
+   "tool": "Instinct",
+   "toolId": "instinct",
+   "waiting": "نطلع لينك عام يفتح من الموبايل؟",
+   "review": [
+    {
+     "label": "صفحة المتجر",
+     "url": "https://drive.google.com/file/d/1B8r51ageAzUCYYaToM_g8bhYgDY7swzA/view"
+    }
+   ],
+   "reviewSince": "2026-12-13T16:35:00.000Z"
+  },
+  "t89": {
+   "title": "ريدبابل دفعة ٧ — توازن/نهضة/عطاء/تفاؤل",
+   "projectId": "digital",
+   "agentId": "",
+   "status": "review",
+   "priority": "mid",
+   "updated": "اليوم ٣:٤٨ م",
+   "result": "الدفعة السابعة خلصت: ٨ أعمال لايف (٤ كلمات × أسود وكريمي)، واعتمدتها كلمة كلمة. لسه مفيش مبيعات مسجلة.",
+   "ask": "نطلق منتج Identity Deck الجديد؟",
+   "subtasks": [],
+   "comments": [],
+   "tool": "Instinct",
+   "toolId": "instinct",
+   "waiting": "نطلق منتج Identity Deck الجديد؟",
+   "review": [
+    {
+     "label": "تصميم «نهضة» من الدفعة السابعة",
+     "url": "https://drive.google.com/file/d/13rrRwyLM1lPTeoCs8bwiU2tAmJKuQSxS/view"
+    },
+    {
+     "label": "معاينة منتج Identity Deck",
+     "url": "https://ko-fi.com/s/78702a1b7a?preview=true"
+    }
+   ],
+   "reviewSince": "2026-12-13T16:35:00.000Z"
+  },
+  "t90": {
+   "title": "إنستجرام — قرار الحساب",
+   "projectId": "marketing",
+   "agentId": "laila",
+   "status": "review",
+   "priority": "high",
+   "updated": "اليوم ١١:٤١ ص",
+   "result": "الحساب اتقفل نهائيًا ومفيش استئناف تاني. كل النشر واقف لحد ما تقرر.",
+   "ask": "استئناف على الحساب القديم ولا حساب ستوديو جديد؟",
+   "subtasks": [],
+   "comments": [],
+   "tool": "Instinct",
+   "toolId": "instinct",
+   "waiting": "استئناف على الحساب القديم ولا حساب ستوديو جديد؟"
+  },
+  "t91": {
+   "title": "نوا — إلغاء المفاتيح المكشوفة",
+   "projectId": "",
+   "agentId": "",
+   "status": "review",
+   "priority": "high",
+   "updated": "اليوم ٣:٥٤ م",
+   "result": "المفاتيح حية جوه ملف التطبيق، فمينفعش يتركّب قبل ما تتلغي.",
+   "ask": "نلغي مفاتيح Groq وTavily ونسحب الملف؟",
+   "subtasks": [],
+   "comments": [],
+   "tool": "Instinct",
+   "toolId": "instinct",
+   "waiting": "نلغي مفاتيح Groq وTavily ونسحب الملف؟"
+  },
+  "t92": {
+   "title": "كيس ستادي نسيب",
+   "projectId": "",
+   "agentId": "",
+   "status": "review",
+   "priority": "mid",
+   "updated": "اليوم ١:٠٥ م",
+   "result": "كيس ستادي من ٨ أقسام + برومبت جاهز + صف ٩ سلايدات باللوجو الحقيقي، بنسختين ٤:٥ و١٦:٩.",
+   "ask": "رأيك في الصورة الهجينة (اللوجو على الشنطة).",
+   "subtasks": [],
+   "comments": [],
+   "tool": "Instinct",
+   "toolId": "instinct",
+   "waiting": "رأيك في الصورة الهجينة (اللوجو على الشنطة).",
+   "review": [
+    {
+     "label": "كيس ستادي نسيب — ٤:٥",
+     "url": "https://drive.google.com/file/d/1QKu4hWVtdRgf7Fa-qfCH6EGAY734mPWq/view"
+    }
+   ],
+   "reviewSince": "2026-12-13T16:35:00.000Z"
+  },
+  "t93": {
+   "title": "ملف الـlayout — ٣ نسخ",
+   "projectId": "",
+   "agentId": "",
+   "status": "review",
+   "priority": "mid",
+   "updated": "اليوم ١١:٤٩ ص",
+   "result": "٣ نسخ جاهزة: إنستنت ١٥ صفحة، جيمناي ١٤، كلود ٢٠. ونسخة شات جي بي تي واقفة على تسجيل الدخول.",
+   "ask": "أنهي نسخة نكمل عليها؟",
+   "subtasks": [],
+   "comments": [],
+   "tool": "Instinct",
+   "toolId": "instinct",
+   "waiting": "أنهي نسخة نكمل عليها؟",
+   "review": [
+    {
+     "label": "إنستنت — الشبكة والكومبوزيشن (١٥ صفحة)",
+     "url": "https://drive.google.com/file/d/1cuHhV4c8qvmSyimkzSVy4fod93PXMoCj/view"
+    },
+    {
+     "label": "جيمناي — التخطيط البصري والتكوين (١٤ صفحة)",
+     "url": "https://drive.google.com/file/d/12QQ92-3E5A_yiJwR7VIDelvwH60YTfQU/view"
+    },
+    {
+     "label": "كلود — الـLayout والكومبوزيشن (٢٠ صفحة)",
+     "url": "https://drive.google.com/file/d/1jTcJmWX3NIN9COVB_JCvcrBEk0NWaK0c/view"
+    }
+   ],
+   "reviewSince": "2026-12-13T16:35:00.000Z"
   }
  },
  "today": [
