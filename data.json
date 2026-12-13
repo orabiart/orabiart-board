@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-13T18:21:07+02:00",
- "generated_label": "١٣ ديسمبر، ٦:٢١ م",
+ "generated_at": "2026-12-13T20:06:39+02:00",
+ "generated_label": "١٣ ديسمبر، ٨:٠٦ م",
  "agents": {
   "khaled": {
    "name": "خالد",
@@ -3821,6 +3821,164 @@
     }
    ],
    "reviewSince": "2026-12-13T16:35:00.000Z"
+  },
+  "t94": {
+   "title": "كشيدة: خط عربي مضمّن",
+   "projectId": "kasheeda",
+   "agentId": "khaled",
+   "status": "doing",
+   "priority": "mid",
+   "updated": "اليوم ٨:١٠ م",
+   "result": "التقدير: نص يوم.",
+   "subtasks": [
+    {
+     "t": "اختيار خط عربي بترخيص OFL يليق بواجهة برنامج تصميم",
+     "d": false
+    },
+    {
+     "t": "ربطه كـfallback للواجهة وللنص الافتراضي",
+     "d": false
+    },
+    {
+     "t": "اختبار على ويندوز: الواجهة والنص العربي في نفس الخط",
+     "d": false
+    },
+    {
+     "t": "تسجيل الترخيص في ملف الريبو",
+     "d": false
+    }
+   ],
+   "comments": [],
+   "tool": "Instinct",
+   "toolId": "instinct",
+   "next": "اختيار خط عربي بترخيص OFL يليق بواجهة برنامج تصميم"
+  },
+  "t95": {
+   "title": "كشيدة: مراجعة نصوص الواجهة العربية",
+   "projectId": "kasheeda",
+   "agentId": "khaled",
+   "status": "doing",
+   "priority": "mid",
+   "updated": "اليوم ٨:١٠ م",
+   "result": "التقدير: يوم–يومين.",
+   "subtasks": [
+    {
+     "t": "تصدير ١٠٣٤٩ صف من ar.tsv إلى شيت مرتب بالأقسام",
+     "d": false
+    },
+    {
+     "t": "مراجعة سطر بسطر (محمد أو مراجع عربي)",
+     "d": false
+    },
+    {
+     "t": "إدخال التصحيحات + إعادة تشغيل check_ar_tsv",
+     "d": false
+    },
+    {
+     "t": "لقطة نهائية للواجهة بعد التصحيح",
+     "d": false
+    }
+   ],
+   "comments": [],
+   "tool": "Instinct",
+   "toolId": "instinct",
+   "next": "تصدير ١٠٣٤٩ صف من ar.tsv إلى شيت مرتب بالأقسام"
+  },
+  "t96": {
+   "title": "كشيدة: إعداد مسبق عربي للمستند",
+   "projectId": "kasheeda",
+   "agentId": "khaled",
+   "status": "doing",
+   "priority": "mid",
+   "updated": "اليوم ٨:١٠ م",
+   "result": "التقدير: نص يوم.",
+   "subtasks": [
+    {
+     "t": "تعريف preset: RTL + أرقام هندية + خط عربي افتراضي + A4",
+     "d": false
+    },
+    {
+     "t": "إضافته لشبكة الإعدادات المسبقة بفئة خاصة",
+     "d": false
+    },
+    {
+     "t": "Middle Eastern Composer افتراضي للنص العربي",
+     "d": false
+    },
+    {
+     "t": "اختبار: مستند جديد من الـpreset يطلع جاهز للكتابة العربية",
+     "d": false
+    }
+   ],
+   "comments": [],
+   "tool": "Instinct",
+   "toolId": "instinct",
+   "next": "تعريف preset: RTL + أرقام هندية + خط عربي افتراضي + A4"
+  },
+  "t97": {
+   "title": "كشيدة: بروفايل الألوان في نافذة المستند الجديد",
+   "projectId": "kasheeda",
+   "agentId": "khaled",
+   "status": "doing",
+   "priority": "mid",
+   "updated": "اليوم ٨:١٠ م",
+   "result": "التقدير: نص يوم.",
+   "subtasks": [
+    {
+     "t": "سطر اختيار بروفايل في «خيارات متقدمة»",
+     "d": false
+    },
+    {
+     "t": "ربطه بنفس منتقي Document Setup ← Color",
+     "d": false
+    }
+   ],
+   "comments": [],
+   "tool": "Instinct",
+   "toolId": "instinct",
+   "next": "سطر اختيار بروفايل في «خيارات متقدمة»"
+  },
+  "t98": {
+   "title": "كشيدة: زرار Templates في نافذة المستند الجديد",
+   "projectId": "kasheeda",
+   "agentId": "khaled",
+   "status": "doing",
+   "priority": "mid",
+   "updated": "اليوم ٨:١٠ م",
+   "result": "التقدير: نص يوم.",
+   "subtasks": [
+    {
+     "t": "زرار يفتح منتقي القوالب (.vctemplate)",
+     "d": false
+    },
+    {
+     "t": "يبدأ المستند من القالب المختار",
+     "d": false
+    }
+   ],
+   "comments": [],
+   "tool": "Instinct",
+   "toolId": "instinct",
+   "next": "زرار يفتح منتقي القوالب (.vctemplate)"
+  },
+  "t99": {
+   "title": "كشيدة: تأكيد Pattern Make/Edit",
+   "projectId": "kasheeda",
+   "agentId": "khaled",
+   "status": "doing",
+   "priority": "mid",
+   "updated": "اليوم ٨:١٠ م",
+   "result": "",
+   "subtasks": [
+    {
+     "t": "التأكد هل أوامر Make/Edit Pattern موجودة، وإبلاغ النتيجة",
+     "d": false
+    }
+   ],
+   "comments": [],
+   "tool": "Instinct",
+   "toolId": "instinct",
+   "next": "التأكد هل أوامر Make/Edit Pattern موجودة، وإبلاغ النتيجة"
   }
  },
  "today": [
