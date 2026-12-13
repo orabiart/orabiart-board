@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-13T16:34:58+02:00",
- "generated_label": "١٣ ديسمبر، ٤:٣٤ م",
+ "generated_at": "2026-12-13T16:37:55+02:00",
+ "generated_label": "١٣ ديسمبر، ٤:٣٧ م",
  "agents": {
   "khaled": {
    "name": "خالد",
@@ -224,6 +224,11 @@
    "name": "منتجات رقمية للبيع",
    "state": "الدفعة (أ) معتمدة · الدفعة (ب) مفتوحة",
    "owner": "Instinct"
+  },
+  "kidsline": {
+   "name": "موازي ونوني",
+   "state": "خط الأطفال المجاني · مشروع طويل المدى",
+   "owner": "رامي"
   }
  },
  "tasks": {
@@ -2142,7 +2147,7 @@
   },
   "t54": {
    "title": "موقع إسلامي تفاعلي للأطفال",
-   "projectId": "hakim",
+   "projectId": "kidsline",
    "status": "todo",
    "priority": "mid",
    "updated": "٦ ديسمبر",
