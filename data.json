@@ -1,6 +1,6 @@
 {
- "generated_at": "2026-12-15T10:11:57+02:00",
- "generated_label": "١٥ ديسمبر، ١٠:١١ ص",
+ "generated_at": "2026-12-15T10:26:55+02:00",
+ "generated_label": "١٥ ديسمبر، ١٠:٢٦ ص",
  "agents": {
   "khaled": {
    "name": "خالد",
@@ -3048,17 +3048,7 @@
     }
    ],
    "out": "https://orabiart.github.io/orabiart-board/workshop/",
-   "outLabel": "الورشة على البورد",
-   "pending": [
-    {
-     "title": "الورشة: جرّب لينك الـPreview وقل رأيك",
-     "changes": "https://orabiart.github.io/orabiart-board/workshop/ — المهام والتعليقات والقرارات من موبايلك."
-    },
-    {
-     "title": "الورشة: توكن GitHub مرة واحدة عشان تضيف مهام من موبايلك",
-     "changes": "Settings ← Developer settings ← Personal access tokens ← Fine-grained ← Generate new token ← اسم board وصلاحية سنة ← Only select repositories: orabiart/orabiart-board ← Contents: Read and write ← انسخ التوكن والصقه في ⚙ جوه البورد."
-    }
-   ]
+   "outLabel": "الورشة على البورد"
   },
   "t70": {
    "title": "تجربة فيديو Qwen على مشهد نوني",
@@ -3177,16 +3167,6 @@
      "at": "٧ ديسمبر، ١١:١٨ م",
      "text": "النسخة اللي بتقرا من البورد اتنشرت: مهام النهاردة بس (مستني رأيك / شغال دلوقتي / متأخرة)، قراءة فقط، وبكاش لو النت قطع."
     }
-   ],
-   "pending": [
-    {
-     "title": "الورشة: جرّب لينك الـPreview وقل رأيك",
-     "changes": "https://orabiart.github.io/orabiart-board/workshop/ — المهام والتعليقات والقرارات من موبايلك."
-    },
-    {
-     "title": "الورشة: توكن GitHub مرة واحدة عشان تضيف مهام من موبايلك",
-     "changes": "Settings ← Developer settings ← Personal access tokens ← Fine-grained ← Generate new token ← اسم board وصلاحية سنة ← Only select repositories: orabiart/orabiart-board ← Contents: Read and write ← انسخ التوكن والصقه في ⚙ جوه البورد."
-    }
    ]
   },
   "t73": {
@@ -3218,16 +3198,6 @@
     {
      "at": "٧ ديسمبر، ١١:١٥ م",
      "text": "اتصلح: التحويل بين الدومينين بقى بيتخطّى لو التطبيق مثبّت، والهوية اتثبتت والكاش اتجدد — التطبيق رجع يفتح كتطبيق."
-    }
-   ],
-   "pending": [
-    {
-     "title": "الورشة: جرّب لينك الـPreview وقل رأيك",
-     "changes": "https://orabiart.github.io/orabiart-board/workshop/ — المهام والتعليقات والقرارات من موبايلك."
-    },
-    {
-     "title": "الورشة: توكن GitHub مرة واحدة عشان تضيف مهام من موبايلك",
-     "changes": "Settings ← Developer settings ← Personal access tokens ← Fine-grained ← Generate new token ← اسم board وصلاحية سنة ← Only select repositories: orabiart/orabiart-board ← Contents: Read and write ← انسخ التوكن والصقه في ⚙ جوه البورد."
     }
    ]
   },
@@ -4788,20 +4758,6 @@
    "type": "قرار",
    "since": "اليوم",
    "note": "١ هندسي خطّي / ٢ تقني حاد / ٣ مساحي مصمت. الصورة على درايف في فولدر كشيدة ← اتجاهات الأيقونات."
-  },
-  {
-   "title": "الورشة: جرّب لينك الـPreview وقل رأيك",
-   "project": "الورشة الافتراضية",
-   "type": "موافقة",
-   "since": "اليوم",
-   "note": "https://orabiart.github.io/orabiart-board/workshop/ — المهام والتعليقات والقرارات من موبايلك."
-  },
-  {
-   "title": "الورشة: توكن GitHub مرة واحدة عشان تضيف مهام من موبايلك",
-   "project": "الورشة الافتراضية",
-   "type": "قرار",
-   "since": "اليوم",
-   "note": "Settings ← Developer settings ← Personal access tokens ← Fine-grained ← Generate new token ← اسم board وصلاحية سنة ← Only select repositories: orabiart/orabiart-board ← Contents: Read and write ← انسخ التوكن والصقه في ⚙ جوه البورد."
   },
   {
    "title": "كشيدة: تكتب وصف الريبو على GitHub",
