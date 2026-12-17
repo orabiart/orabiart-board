@@ -269,7 +269,33 @@ function fail(){
 setTimeout(function(){if(!loaded){load(true);setTimeout(function(){if(!loaded)fail()},15000)}},15000);
 load();
 
-function nav(){$("#nav").innerHTML=[["plan","خطة العمل"],["team","الفريق"],["dash","لوحة التحكم"],["decisions","قرارات تنتظرك"],["projects","المشاريع"],["board","المهام"],["agents","الوكلاء"]]
+var mineMode="priority";
+function mine(){
+  var ts=tasks().filter(function(t){return t.status!=="done"});
+  var pkey=function(t){return t.priority==="high"?"high":(t.priority==="low"?"low":"mid")};
+  var POK={high:0,mid:1,low:2},SOK={doing:0,review:1,revision:2,todo:3};
+  var sr=function(a,b){return (POK[pkey(a)]-POK[pkey(b)])||((SOK[a.status]!==undefined?SOK[a.status]:9)-(SOK[b.status]!==undefined?SOK[b.status]:9))};
+  var COL={high:"#B23A1D",mid:"#8A6416",low:"#6E7358"};
+  var gs=[];
+  if(mineMode==="project"){
+    var m={};ts.forEach(function(t){var k=t.projectId||"";if(!m[k])m[k]=[];m[k].push(t)});
+    gs=Object.keys(m).map(function(k){return {h:(proj(k)||{}).name||"بدون مشروع",c:COL[pkey(m[k][0])],list:m[k].slice().sort(sr)}});
+    gs.sort(function(a,b){return a.h.localeCompare(b.h,"ar")});
+  }else if(mineMode==="status"){
+    gs=["doing","review","revision","todo"].map(function(st){return {h:ST[st],c:COL.mid,list:ts.filter(function(t){return t.status===st}).slice().sort(sr)}});
+  }else{
+    gs=[["high","أولوية عالية"],["mid","أولوية متوسطة"],["low","أولوية منخفضة"]].map(function(p){return {h:p[1],c:COL[p[0]],list:ts.filter(function(t){return pkey(t)===p[0]}).slice().sort(sr)}});
+  }
+  var head='<div class="card"><div class="row" style="flex-wrap:wrap"><h2 style="margin:0;font-size:19px">شغلي</h2><span class="sp"></span>'
+   +'<button class="pill '+(mineMode==="priority"?"on":"")+'" onclick="mineMode=\'priority\';render()">حسب الأولوية</button>'
+   +'<button class="pill '+(mineMode==="project"?"on":"")+'" onclick="mineMode=\'project\';render()">حسب المشروع</button>'
+   +'<button class="pill '+(mineMode==="status"?"on":"")+'" onclick="mineMode=\'status\';render()">حسب الحالة</button></div>'
+   +'<p class="note" style="margin:10px 0 0">'+ts.length+' مهمة مفتوحة. الأولوية ظاهرة على كل سطر، واضغط على أي مهمة تفتح تفاصيلها.</p></div>';
+  return head+gs.filter(function(g){return g.list.length}).map(function(g){
+    return '<div class="card" style="margin-top:14px;border-inline-start:3px solid '+g.c+'"><div class="row"><h3 class="sp" style="margin:0">'+esc(g.h)+'</h3><span class="tag">'+g.list.length+'</span></div><div class="list" style="margin-top:10px">'+g.list.map(function(t){return taskItem(t)}).join("")+'</div></div>';
+  }).join("");
+}
+function nav(){$("#nav").innerHTML=[["mine","شغلي"],["plan","خطة العمل"],["team","الفريق"],["dash","لوحة التحكم"],["decisions","قرارات تنتظرك"],["projects","المشاريع"],["board","المهام"],["agents","الوكلاء"]]
   .map(([k,n])=>`<button class="pill ${view===k?"on":""}" data-v="${k}" ${view===k?'aria-current="page"':''}>${n}${k==="decisions"&&D.decisions.length?` <span style="opacity:.6">${D.decisions.length}</span>`:""}</button>`).join("")}
 document.addEventListener("click",e=>{const v=e.target.closest("[data-v]");if(v){view=v.dataset.v;render()}
   const sg=e.target.closest("[data-stage]");if(sg){f.s=sg.dataset.stage;render();return}const pc=e.target.closest("[data-p]");if(pc){projSheet(pc.dataset.p);return}
@@ -282,7 +308,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&Date.now(
 function kb(root){if(!root)return;root.querySelectorAll('[data-p]').forEach(function(e){if(e.querySelector('button, a'))return;e.tabIndex=0;e.setAttribute('role','button')});root.querySelectorAll('.item[onclick]').forEach(function(e){if(e.querySelector('button, a'))return;e.tabIndex=0;e.setAttribute('role','button')})}
 document.addEventListener('keydown',function(e){var t=e.target;if((e.key==='Enter'||e.key===' ')&&t&&t.getAttribute&&t.getAttribute('role')==='button'){e.preventDefault();t.click()}});
 function render(){var _ae=document.activeElement,_ai=_ae&&_ae.id,_ap=_ae&&_ae.selectionStart;nav();const m=$("#main");
-  m.innerHTML=view==="team"?team():view==="plan"?plan():view==="dash"?dash():view==="decisions"?decisions():view==="projects"?projects():view==="board"?board():agents();
+  m.innerHTML=view==="mine"?mine():view==="team"?team():view==="plan"?plan():view==="dash"?dash():view==="decisions"?decisions():view==="projects"?projects():view==="board"?board():agents();
   kb(m);
   if(_ai){var _el=document.getElementById(_ai);if(_el){_el.focus();try{_el.setSelectionRange(_ap,_ap)}catch(e){}}}
   if(open)renderTask();}
